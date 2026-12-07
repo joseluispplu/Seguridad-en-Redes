@@ -43,7 +43,7 @@ siguiente. No dejes el DC vulnerable a todo a la vez. Haz una instantánea antes
 | [petitpotam-coercion](petitpotam-coercion/) | Coerción (la pieza del paso D de ESC8) |
 | [adcs-esc8](adcs-esc8/) | Relay a AD CS (ESC8) |
 | [mitm6-ipv6](mitm6-ipv6/) | mitm6 y relay a LDAPS (sin ejercicio guiado en las diapositivas) |
-| [webclient-takeover](webclient-takeover/) | WebClient: coerción por HTTP, relay a LDAPS y RBCD (sin ejercicio guiado) |
+| [webclient-takeover](webclient-takeover/) | WebClient: de la coerción a administrador de WS01 |
 | [password-spraying](password-spraying/) | Password spraying y fuerza bruta |
 | [asrep-roasting](asrep-roasting/) | AS-REP Roasting |
 | [kerberoasting](kerberoasting/) | Kerberoasting (normal y dirigido) |

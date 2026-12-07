@@ -1,5 +1,5 @@
 #requires -RunAsAdministrator
-# cleanup.ps1  (DC01, administrador) -- revertir el ataque WebClient.
+# cleanup.ps1  (DC01, administrador) -- revertir el ejercicio WebClient.
 param([string]$Victima = 'WS01',
       [Parameter(Mandatory=$true)][string]$Equipo)    # el que creo ntlmrelayx, sin $
 Import-Module ActiveDirectory
