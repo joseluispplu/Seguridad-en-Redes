@@ -1,0 +1,2914 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Plantilla del centro (base Madrid, paleta azul marino tipo pptx).
+\usepackage{beamertemplate}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,decorations.pathreplacing}
+\usepackage{url}
+\Urlmuskip=0mu\relax
+\def\UrlBreaks{\do\/\do\-\do\.\do\:\do\_\do\?\do\&\do\=\do\+}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{fontawesome5}
+\usepackage[varqu,varl,scaled=0.95]{zi4}   % Inconsolata para el código
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+
+% ----- Texto justificado (como en el resto de temas) ------------------
+\usepackage{ragged2e}
+\usepackage{etoolbox}
+\apptocmd{\itemize}{\justifying}{}{}
+\apptocmd{\enumerate}{\justifying}{}{}
+\apptocmd{\description}{\justifying}{}{}
+\AtBeginEnvironment{frame}{\justifying}
+
+% ----- Caracteres Unicode que pdfLaTeX no trae definidos --------------
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered}
+
+% ======================================================================
+%  ELEMENTOS PROPIOS DEL TEMA
+% ======================================================================
+\definecolor{termbg}{HTML}{1E1E2E}   % fondo de terminal (Kali)
+\definecolor{termfg}{HTML}{E6E6F0}
+\definecolor{psbg}{HTML}{012456}     % azul de PowerShell
+\definecolor{okgreen}{HTML}{2E7D32}
+
+% Comando en línea (sin caracteres especiales; escapa \_ \$ \# \{ \})
+\newcommand{\cmd}[1]{\texttt{\color{uznavy}#1}}
+% Término clave resaltado
+\newcommand{\key}[1]{\textbf{\color{uznavy}#1}}
+% Ruta de menús de Windows:  \ruta{A \ra B \ra C}
+\newcommand{\ra}{\,\ensuremath{\rightarrow}\,}
+\newcommand{\ruta}[1]{{\sffamily\color{uznavy!85!black}#1}}
+\newcommand{\gui}[1]{«\textsf{#1}»}
+
+% Cajas de terminal --------------------------------------------------
+\tcbset{
+  termbase/.style={enhanced, breakable=false, arc=1.5mm, boxrule=0.4pt,
+    left=1.5mm, right=1.5mm, top=0.6mm, bottom=0.6mm,
+    fonttitle=\scriptsize\bfseries, toptitle=0.3mm, bottomtitle=0.3mm,
+    before skip=1.2mm, after skip=1.2mm},
+  kalistyle/.style={termbase, colback=termbg, colframe=uznavy, coltext=termfg, coltitle=white},
+  psstyle/.style={termbase, colback=psbg, colframe=psbg!70!black, coltext=white, coltitle=white},
+  outstyle/.style={termbase, colback=black!6, colframe=black!35, coltext=black!85, coltitle=white, colbacktitle=black!45},
+}
+\fvset{fontsize=\scriptsize, breaklines=true, breaksymbolleft={}, breakindent=1.5em}
+% Uso:  \begin{kali} ... \end{kali}   (Kali, como usuario normal)
+%       \begin{dc}   ... \end{dc}     (PowerShell de administrador en el DC)
+%       \begin{ws}   ... \end{ws}     (cmd / PowerShell en WS01)
+%       \begin{salida} ... \end{salida} (lo que debería verse)
+\newenvironment{kali}{\VerbatimEnvironment\begin{tcolorbox}[kalistyle, title={\faTerminal\ Kali}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+\newenvironment{dc}{\VerbatimEnvironment\begin{tcolorbox}[psstyle, title={\faWindows\ PowerShell (administrador) --- DC01}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+\newenvironment{ws}{\VerbatimEnvironment\begin{tcolorbox}[psstyle, title={\faWindows\ WS01}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+\newenvironment{win}[1]{\VerbatimEnvironment\begin{tcolorbox}[psstyle, title={\faWindows\ #1}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+\newenvironment{host}{\VerbatimEnvironment\begin{tcolorbox}[kalistyle, title={\faDesktop\ Equipo anfitrión (VirtualBox)}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+\newenvironment{salida}{\VerbatimEnvironment\begin{tcolorbox}[outstyle, title={\faEye\ Resultado}]\begin{Verbatim}}{\end{Verbatim}\end{tcolorbox}}
+
+% Pasos de un ejercicio:  \paso{A}{Desde Kali, con el DC por defecto}
+\newcommand{\paso}[2]{\par\smallskip\noindent
+  \tikz[baseline=(b.base)]\node[fill=uznavy,text=white,rounded corners=1pt,inner sep=2pt,font=\scriptsize\bfseries](b){#1};%
+  \ \textbf{\color{uznavy}#2}\par\smallskip}
+
+% Cajas de cierre de ejercicio
+\newtcolorbox{preguntas}[1][Qué ha pasado]{enhanced, colback=uzmauve!14, colframe=uzmauve, arc=1.5mm, boxrule=0.4pt,
+  left=1.5mm, right=1.5mm, top=0.8mm, bottom=0.8mm, fonttitle=\scriptsize\bfseries,
+  title={\faSearch\ #1}, before skip=1.5mm, after skip=1mm, fontupper=\scriptsize}
+\newtcolorbox{revertir}{enhanced, colback=okgreen!7, colframe=okgreen!70!black, arc=1.5mm, boxrule=0.4pt,
+  left=1.5mm, right=1.5mm, top=0.8mm, bottom=0.8mm, fonttitle=\scriptsize\bfseries,
+  title={\faUndo\ Deja el laboratorio como estaba}, before skip=1.5mm, after skip=1mm}
+\newtcolorbox{idea}[1][Idea clave]{enhanced, colback=uzlav!30, colframe=uznavy, arc=1.5mm, boxrule=0.4pt,
+  left=1.5mm, right=1.5mm, top=0.8mm, bottom=0.8mm, fonttitle=\scriptsize\bfseries,
+  title={\faLightbulb\ #1}, before skip=1.5mm, after skip=1mm}
+\newtcolorbox{defensa}[1][Defensa]{enhanced, colback=uzlink!10, colframe=uzlink, arc=1.5mm, boxrule=0.4pt,
+  left=1.5mm, right=1.5mm, top=0.8mm, bottom=0.8mm, fonttitle=\scriptsize\bfseries,
+  title={\faShield*\ #1}, before skip=1.5mm, after skip=1mm}
+\newtcolorbox{aviso}[1][Ojo]{enhanced, colback=orange!8, colframe=orange!70!black, arc=1.5mm, boxrule=0.4pt,
+  left=1.5mm, right=1.5mm, top=0.8mm, bottom=0.8mm, fonttitle=\scriptsize\bfseries,
+  title={\faExclamationTriangle\ #1}, before skip=1.5mm, after skip=1mm}
+
+% Insignia «Demo time» en la barra de título de los ejercicios
+\newcommand{\demo}{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east,inner sep=0pt] at ([xshift=-1.5mm,yshift=-0.6mm]current page.north east)
+    {\includegraphics[height=0.82cm]{img/demo-time.jpg}};\end{tikzpicture}}
+
+% Captura de pantalla con un marco fino:  \shot[height=3cm]{lab-ip-dc01}
+\newcommand{\shot}[2][width=\linewidth]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{black!30}{white}{\includegraphics[#1,keepaspectratio]{img/#2.jpg}}}}
+% Paso del laboratorio: número en un círculo y título
+\newcommand{\lpaso}[2]{{\color{uznavy}\bfseries\small \tikz[baseline=(n.base)]\node[circle,fill=uznavy,text=white,inner sep=1.2pt,font=\scriptsize\bfseries](n){#1}; #2}\par\smallskip}
+
+% Fuente al pie de la diapositiva
+\newcommand{\fuente}[2]{\par\vfill\hfill{\tiny\color{uzsteel}Fuente: \href{#2}{#1}}}
+
+% Títulos de bloque al tamaño del texto de las diapositivas densas
+\setbeamerfont{block title}{series=\bfseries,size=\footnotesize}
+\setbeamerfont{block title alerted}{series=\bfseries,size=\footnotesize}
+\setbeamerfont{block title example}{series=\bfseries,size=\footnotesize}
+
+% Índice al empezar cada sección
+\setbeamertemplate{section in toc shaded}[default][35]
+\setbeamertemplate{subsection in toc shaded}[default][35]
+\setbeamerfont{subsubsection in toc}{size=\scriptsize}
+\setbeamertemplate{subsubsection in toc shaded}[default][35]
+\AtBeginSection[]{%
+  \begin{frame}{Índice}
+  \footnotesize
+  \begin{multicols}{2}
+  \tableofcontents[currentsection,subsectionstyle=show/shaded/hide]
+  \end{multicols}
+  \end{frame}
+}
+
+% --- build reproducible / metadatos limpios ---
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
+\title[SR -- Tema 4.1]{Introducción, configuración y despliegue de un Active Directory}
+\subtitle{Seguridad en Redes --- Tema 4.1}
+\author{José Luis Martínez}
+\institute{Universidad de Castilla-La Mancha}
+\date{Curso 2026/27}
+
+% Foto de Demo Time a todo lo ancho, para las diapositivas de ejercicio sin portada.  \banner[alto]
+\newcommand{\banner}[1][2.3cm]{\vspace*{-2mm}\begin{tikzpicture}
+  \node[inner sep=0] (b) {\includegraphics[width=\textwidth,height=#1]{img/demo-time-banner.jpg}};
+  \draw[uznavy, line width=0.8pt, rounded corners=3pt] (b.south west) rectangle (b.north east);
+\end{tikzpicture}\par\vspace{1.5mm}}
+
+% Portada de cada ejercicio: arriba, la foto de Demo Time a todo lo ancho; debajo, objetivo, herramientas y cambios, uno debajo de otro.
+% #1 etiqueta (para \hyperlink), #2 título, #3 objetivo, #4 qué vas a usar, #5 cambios en el laboratorio
+\newcommand{\portada}[5]{%
+\begin{frame}[label=#1]{#2}
+\vspace*{-2mm}
+\begin{tikzpicture}
+  \node[inner sep=0] (b) {\includegraphics[width=\textwidth,height=2.75cm]{img/demo-time-banner.jpg}};
+  \draw[uznavy, line width=0.8pt, rounded corners=3pt] (b.south west) rectangle (b.north east);
+\end{tikzpicture}
+
+\vspace{1.5mm}
+\begin{block}{\faBullseye\ Objetivo}
+\scriptsize #3
+\end{block}
+\vspace{-1.5mm}
+\begin{block}{\faTools\ Qué vas a usar}
+\scriptsize #4
+\end{block}
+\vspace{-1.5mm}
+\begin{alertblock}{\faServer\ Cambios en el laboratorio}
+\scriptsize #5
+\end{alertblock}
+\end{frame}}
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Índice}
+\scriptsize
+\begin{multicols}{2}
+\tableofcontents[subsubsectionstyle=hide]
+\end{multicols}
+\end{frame}
+
+% ======================================================================
+\section{Introducción}
+% ======================================================================
+
+\subsection{Dónde estamos}
+
+\begin{frame}{Por qué Active Directory}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Casi todas las organizaciones medianas y grandes gestionan sus usuarios y equipos Windows con
+\key{Active Directory} (AD). Quien controla el AD controla \key{todas} las cuentas, equipos, servidores y
+datos de la empresa.
+
+\medskip
+Por eso un pentest interno casi siempre acaba en la misma pregunta: \key{¿se puede llegar a
+administrador del dominio?}
+
+\medskip
+\begin{block}{El bloque 4 de la asignatura}
+\scriptsize
+\begin{itemize}
+  \item \key{4.1} Qué es AD y cómo se monta el laboratorio (este tema).
+  \item 4.2 Enumeración en AD.
+  \item 4.3 Ataques desde fuera del dominio: relay, credenciales y servicios expuestos.
+  \item 4.4 Escalada de privilegios en Windows.
+  \item 4.5 Post-explotación en el dominio: movimiento lateral, escalada en el dominio y persistencia.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/taxonomia.jpg}
+
+\scriptsize Taxonomía de un ataque: reconocimiento, compromiso inicial, afianzarse, escalar privilegios,
+reconocimiento interno, moverse lateralmente, mantener la presencia y completar la misión.
+\end{column}
+\end{columns}
+\end{frame}
+
+% Mapa: Active Directory --- Attack Architecture Map v2.0 (del pptx original).
+\begin{frame}{Mapa de ataque en Active Directory}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{img/mapa-ataque.jpg}
+\end{column}
+\begin{column}{0.4\textwidth}
+\footnotesize
+Un mapa de las técnicas de ataque a AD, ordenadas por fase. De momento solo queremos ver
+\key{cuánto} hay: a lo largo del bloque 4 iremos recorriendo sus columnas.
+
+\medskip
+Para entender cualquiera de esas técnicas hace falta antes conocer las piezas de AD:
+\begin{itemize}
+  \item bosques, dominios y unidades organizativas;
+  \item controladores de dominio y su base de datos;
+  \item usuarios, equipos, grupos y confianzas;
+  \item Kerberos y NTLM.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Qué es Active Directory}
+
+\begin{frame}{Un directorio\ldots{} y un conjunto de servicios}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Un almacén de información}
+\scriptsize
+AD guarda información sobre \key{todos los recursos de la red} y facilita su organización, búsqueda y
+gestión a usuarios y administradores:
+\begin{itemize}
+  \item cuentas de usuario;
+  \item equipos y servidores;
+  \item impresoras y carpetas compartidas;
+  \item grupos, políticas, permisos\ldots
+\end{itemize}
+El almacén es jerárquico y se llama \key{directorio}.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Active Directory Domain Services (AD DS)}
+\scriptsize
+Además de guardar, AD \key{ofrece servicios} sobre esa información:
+\begin{itemize}
+  \item \key{Autenticación}: que cada entidad es quien dice ser.
+  \item \key{Autorización}: que solo accede a lo que tiene permitido.
+  \item \key{Resolución de nombres}: los servicios se encuentran por su nombre (DNS).
+  \item \key{Gestión centralizada}: directivas de grupo (GPO) para miles de equipos a la vez.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\begin{idea}[Para el atacante]
+Como todo pasa por AD, cualquier usuario del dominio puede \key{leer} buena parte del directorio. Es lo que
+aprovecha la enumeración del Tema 4.2.
+\end{idea}
+\end{frame}
+
+\begin{frame}{Estructura lógica: bosque, dominio y unidad organizativa}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item \key{Bosque} (\emph{forest}): el nivel más alto. Comparte un único directorio y un único esquema, y
+        es el \key{límite de seguridad}: lo que hay en un bosque no es accesible desde otro salvo que se
+        cree una confianza.
+  \item \key{Dominio}: una partición del bosque con su propia administración. Un bosque tiene uno o varios.
+  \item \key{Unidad organizativa} (OU): un contenedor dentro del dominio para organizar objetos.
+\end{itemize}
+La información de dominios y OUs se guarda en los \key{controladores de dominio}, en el \key{Data Store}.
+Todo es un \key{objeto}, definido por el \key{esquema}.
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}[
+  dom/.style={draw=uznavy, fill=uzlav!40, regular polygon, regular polygon sides=3, minimum size=1.55cm, inner sep=0pt, font=\tiny\bfseries, align=center},
+  ou/.style={draw=uznavy, fill=white, circle, minimum size=0.42cm, inner sep=0pt, font=\tiny}]
+  \draw[uznavy, rounded corners=6pt, thick, fill=uzlav!10] (-3,-2.4) rectangle (3,1.45);
+  \node[font=\scriptsize\bfseries, text=uznavy, anchor=north west] at (-2.9,1.4) {Bosque uclm.local};
+  \node[dom] (r) at (0,0.05) {\\uclm.local};
+  \node[dom] (a) at (-1.85,-1.45) {\\alumnos};
+  \node[dom] (i) at (0,-1.45) {\\it};
+  \node[dom] (p) at (1.85,-1.45) {\\pas};
+  \foreach \x in {a,i,p} \draw[uznavy,thick] (r.south) -- (\x.north);
+  \node[ou] at (-2.35,-2.05) {OU}; \node[ou] at (-1.35,-2.05) {OU};
+  \node[ou] at (0,-2.05) {OU};
+\end{tikzpicture}
+
+\scriptsize Un bosque \cmd{uclm.local} con los dominios \cmd{alumnos.uclm.local}, \cmd{it.uclm.local} y
+\cmd{pas.uclm.local}, cada uno con sus OUs.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{El dominio}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Un dominio es una partición lógica del bosque cuyos objetos comparten configuración de
+\key{administración, seguridad y replicación}:
+\begin{itemize}
+  \item garantiza la identidad del usuario en toda la red;
+  \item da servicios de autenticación y de autorización;
+  \item replica la información entre sus controladores de dominio y los gestiona como uno solo;
+  \item permite crear relaciones de confianza con otros dominios.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Tres formas de nombrar un dominio}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\key{DNS} & \cmd{corp.local}. El que usan los equipos para encontrar el dominio; suele coincidir con el nombre
+web de la empresa. \\
+\key{NetBIOS} & \cmd{CORP}. El nombre corto de los inicios de sesión: \cmd{CORP\textbackslash empleado1}. \\
+\key{SID} & \cmd{S-1-5-21-\ldots}. El identificador que usa internamente la API de Windows. \\
+\bottomrule
+\end{tabularx}
+\end{block}
+Los SID no solo identifican dominios: identifican \key{cualquier entidad de seguridad} (usuarios,
+grupos, equipos).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{La unidad organizativa (OU)}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+Una OU es un \key{contenedor} para organizar otros objetos dentro de un dominio. Piensa en ella como en un
+\key{departamento} de la organización. Sirve para tres cosas:
+\begin{enumerate}
+  \item \key{Ver} los objetos del dominio de forma ordenada.
+  \item Aplicar \key{directivas de grupo} (GPO) a un conjunto de objetos.
+  \item \key{Delegar} la gestión de esos objetos en otros usuarios o grupos.
+\end{enumerate}
+\begin{aviso}[Contenedor no es OU]
+\cmd{Users} y \cmd{Computers} son contenedores por defecto, no OUs: \key{no admiten GPO propias}. Por eso
+en el laboratorio crearemos la OU \cmd{Empleados}.
+\end{aviso}
+\end{column}
+\begin{column}{0.4\textwidth}
+\centering
+\includegraphics[height=0.62\textheight]{img/ou-estructura.jpg}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Controladores de dominio}
+
+\begin{frame}{El controlador de dominio y el esquema}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Controlador de dominio (DC)}
+\scriptsize
+\begin{itemize}
+  \item Un Windows Server que \key{guarda la base de datos} de AD y la gestiona.
+  \item Cada dominio tiene sus DC; en organizaciones grandes, varios, que se replican entre sí.
+  \item Se pueden crear subdominios (\cmd{nuevo.uclm.local}) y sus usuarios seguirán accediendo a recursos de
+        otros dominios del bosque.
+\end{itemize}
+\end{block}
+\begin{idea}[Objetivo número uno]
+Quien controla un DC controla \key{todo el dominio}: tiene la base de datos con las credenciales de todos.
+\end{idea}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{El esquema (Active Directory Schema)}
+\scriptsize
+\begin{itemize}
+  \item Todo en AD es un \key{objeto}. El esquema define las \key{clases} (\cmd{user}, \cmd{computer},
+        \cmd{group}\ldots) y los \key{atributos} de cada una.
+  \item Hay \key{un esquema por bosque}, y cada DC guarda una copia.
+  \item El Data Store lo usa para forzar la integridad de los datos: todos los objetos se crean igual, lo
+        cree el DC que lo cree.
+  \item Es extensible: Exchange, por ejemplo, añade clases y atributos.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Roles FSMO}
+\footnotesize
+Aunque todos los DC pueden escribir en el directorio, hay \key{cinco operaciones} que solo puede hacer un
+DC a la vez: los roles FSMO (\emph{Flexible Single Master Operations}).
+
+\smallskip
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Rol} & \textbf{Ámbito} & \textbf{Qué hace} \\
+\midrule
+\key{Schema Master} & Bosque & Controla todos los cambios del esquema. \\
+\key{Domain Naming Master} & Bosque & Añade y elimina dominios del bosque. \\
+\key{PDC Emulator} & Dominio & Referencia de hora del dominio, bloqueos de cuentas y cambios de contraseña urgentes; compatibilidad con NT4. \\
+\key{RID Master} & Dominio & Reparte bloques de RID a los DC para que cada SID sea único. \\
+\key{Infrastructure Master} & Dominio & Actualiza las referencias a objetos de otros dominios. \\
+\bottomrule
+\end{tabularx}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{dc}
+netdom query fsmo
+\end{dc}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{idea}[El PDC y la hora]
+Kerberos falla si los relojes difieren más de 5 minutos. El PDC Emulator es la referencia: por eso
+en el 4.2 sincronizaremos Kali con el DC.
+\end{idea}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{El Data Store}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+El \key{Data Store} (el «directorio») es el espacio físico donde se guarda la información de todos los
+objetos del dominio, en los DC. Cada DC tiene una copia completa.
+\begin{itemize}
+  \scriptsize
+  \item \key{Interfaces} (LDAP, REPL, MAPI, SAM): la forma de hablar con la base de datos.
+  \item \key{DSA} (\emph{Directory System Agent}): da acceso al directorio, mantiene el esquema, garantiza la
+        identidad de los objetos y fuerza los tipos de datos.
+  \item \key{Database Layer}: API entre las aplicaciones y el directorio; nadie toca la base de datos directamente.
+  \item \key{ESE} (\cmd{esent.dll}): el motor que lee y escribe los registros.
+  \item \key{Ficheros}: un único fichero de base de datos, \cmd{ntds.dit}, más los registros de transacciones.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{img/dc-componentes.jpg}
+\begin{aviso}[Mal configurado]
+Si los permisos del directorio no están bien puestos, un usuario sin privilegios podría leer información
+sensible, incluso contraseñas guardadas en atributos.
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Nivel funcional del dominio y del bosque}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+Dominios y bosques tienen un \key{nivel funcional}:
+\begin{itemize}
+  \item fija la \key{versión mínima} de Windows Server que pueden tener sus DC;
+  \item decide qué \key{características} se pueden usar (por ejemplo, la papelera de reciclaje de AD exige
+        nivel 2008 R2 o superior).
+\end{itemize}
+En nuestro laboratorio, Windows Server 2022 ofrece como nivel más alto \key{Windows Server 2016}: no hay
+niveles 2019 ni 2022.
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{dc}
+(Get-ADDomain).DomainMode
+(Get-ADForest).ForestMode
+\end{dc}
+\begin{idea}[Para el auditor]
+Un nivel funcional antiguo delata DC antiguos y, con ellos, protocolos débiles (NTLMv1, DES en Kerberos).
+\end{idea}
+\end{column}
+\end{columns}
+\fuente{Microsoft Learn --- Niveles funcionales de AD DS}{https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/active-directory-functional-levels}
+\end{frame}
+
+\subsection{Relaciones de confianza}
+
+\begin{frame}{Confianzas (\emph{trusts})}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+Una confianza es una \key{conexión lógica} entre dos dominios, basada en autorización (no es una conexión de
+red). Gracias a ella, los usuarios de un dominio pueden acceder a recursos de otro.
+\begin{itemize}
+  \item El dominio que \key{confía} (\emph{trusting}) pone los recursos.
+  \item El dominio \key{de confianza} (\emph{trusted}) pone las cuentas: sus usuarios acceden a los recursos
+        del primero.
+  \item Desde el que confía, la confianza es \key{saliente} (\emph{outbound}); desde el de confianza,
+        \key{entrante} (\emph{inbound}).
+\end{itemize}
+La dirección del \key{acceso} es la contraria a la de la confianza.
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/trust-direccion.jpg}
+
+\scriptsize A confía en B: los usuarios de B acceden a los recursos de A. El atacante sigue el
+sentido del acceso.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Transitividad}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.42\textwidth}
+\begin{itemize}
+  \item \key{No transitiva}: solo afecta a los dos extremos.
+  \item \key{Transitiva}: hace de puente. Si A confía en B y B en C, A confía en C.
+\end{itemize}
+\begin{idea}[Dentro del mismo bosque]
+Las confianzas entre dominios del mismo bosque son \key{bidireccionales y transitivas}, y se crean solas: todos
+los usuarios del bosque pueden llegar a los recursos de todos los dominios. Por eso el bosque, y no el
+dominio, es el límite de seguridad.
+\end{idea}
+\end{column}
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/trust-transitiva.jpg}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cómo se implementa una confianza}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{itemize}
+  \item Los DC de los dos dominios tienen que poder hablar entre sí: usan \key{Kerberos} o \key{NTLM}.
+  \item Al crear la confianza se genera una \key{clave compartida} entre los dos dominios.
+  \item Esa clave se guarda como la contraseña de una \key{cuenta de confianza}: un objeto parecido a un
+        usuario cuyo nombre acaba en \cmd{\$} (por ejemplo, \cmd{CORP\$} en el otro dominio).
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{idea}[Por qué importa]
+Con la clave de la confianza se pueden fabricar tickets para el otro dominio (\emph{inter-realm
+tickets}): es la base de los ataques entre dominios y entre bosques que veremos al final del bloque.
+\end{idea}
+\begin{block}{Para verlas}
+\scriptsize
+\cmd{nltest /domain\_trusts}, \cmd{Get-ADTrust -Filter *} o, en la consola, \ruta{Dominios y confianzas de
+Active Directory}.
+% REVISAR NOMBRES: consola "Active Directory Domains and Trusts" (domain.msc).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Usuarios, equipos y grupos}
+
+\begin{frame}{Usuarios: identificadores y secretos}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{itemize}
+  \item Un usuario se identifica por su nombre y por su \key{SID} = SID del dominio + \key{RID}
+        (\emph{Relative Identifier}). Algunas herramientas muestran el SID en vez del nombre.
+  \item RID conocidos: \cmd{500} Administrador, \cmd{501} Invitado, \cmd{502} \cmd{krbtgt}; los usuarios
+        creados empiezan en \cmd{1000} o más.
+  \item Las contraseñas no se guardan en claro, pero sí sus \key{secretos derivados}: el \key{hash NT} y las
+        \key{claves Kerberos}.
+  \item Dónde están: en la \key{SAM} de cada equipo (cuentas locales) y en \cmd{C:\textbackslash
+        Windows\textbackslash NTDS\textbackslash ntds.dit} en los DC (cuentas del dominio).
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/hashes.jpg}
+
+\scriptsize Volcado de hashes: \cmd{usuario:RID:hashLM:hashNT:::}
+
+\begin{aviso}[Un hash vale como una contraseña]
+Con el hash NT se puede autenticar sin conocer la contraseña: \key{Pass-the-Hash} y
+\key{Overpass-the-Hash}.
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{El atributo \texttt{userAccountControl}}
+\footnotesize
+Es una propiedad de la clase \cmd{user} formada por \key{indicadores} que afectan a la seguridad de la cuenta.
+No hay que confundirlo con el UAC de Windows que pide confirmación para elevar privilegios.
+
+\smallskip
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Indicador / atributo} & \textbf{Significa} & \textbf{Por qué interesa al atacante} \\
+\midrule
+\cmd{DONT\_REQUIRE\_PREAUTH} & La cuenta no exige preautenticación Kerberos & \key{AS-REP Roasting}: se pide un ticket y se rompe offline sin credenciales \\
+\cmd{ACCOUNTDISABLE} & Cuenta deshabilitada & Descartarla al probar contraseñas \\
+\cmd{TRUSTED\_FOR\_DELEGATION} & Delegación sin restricciones & El equipo guarda los TGT de quien se conecta \\
+\cmd{NOT\_DELEGATED} & La cuenta no se puede delegar & Protección para cuentas privilegiadas \\
+\cmd{servicePrincipalName} (atributo aparte) & La cuenta ejecuta un servicio & \key{Kerberoasting}: ticket de servicio crackeable offline \\
+\bottomrule
+\end{tabularx}
+\begin{idea}[Los equipos también son cuentas]
+Cada equipo unido al dominio tiene una cuenta de clase \cmd{computer} (subclase de \cmd{user}) con su nombre
+y un \cmd{\$} al final: \cmd{WS01\$}. Tiene contraseña, y Windows la cambia sola cada 30 días.
+\end{idea}
+\end{frame}
+
+\begin{frame}{Cuentas y equipos especiales}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Las dos cuentas más importantes}
+\scriptsize
+\begin{itemize}
+  \item \key{Administrador} (RID 500): privilegios altos en todo el dominio.
+  \item \key{krbtgt}: su clave cifra todos los TGT de Kerberos. Quien tenga su hash puede fabricar TGT para
+        cualquier usuario: \key{Golden Ticket}.
+\end{itemize}
+\cmd{krbtgt} solo existe en los DC: normalmente solo se consigue \key{volcando la base de datos del
+dominio}.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Tipos de cuentas de equipo}
+\scriptsize
+\begin{itemize}
+  \item \key{Controladores de dominio}.
+  \item \key{Estaciones de trabajo}: los PC de los usuarios.
+  \item \key{Servidores}: equipos con servicios (ficheros, correo, web, impresión, bases de datos\ldots),
+        no necesariamente Windows.
+\end{itemize}
+Todos se guardan con su nombre y \cmd{\$}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Grupos}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Los grupos se guardan en AD y se identifican por su \key{SID} o por su \cmd{sAMAccountName}. Lo primero que
+mira un atacante es \key{quién está en los grupos privilegiados}:
+\begin{itemize}
+  \scriptsize
+  \item \key{Admins. del dominio} (\emph{Domain Admins}): administradores de todo el dominio.
+  \item \key{Administradores de empresas} (\emph{Enterprise Admins}): administradores de todo el bosque. Solo
+        existe en el dominio raíz.
+  \item Otros con poder: \emph{Administrators}, \emph{Account Operators}, \emph{Backup Operators},
+        \emph{DnsAdmins}, \emph{Schema Admins}\ldots
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Ámbito de los grupos}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\key{Universal} & Miembros de todo el bosque; permisos en el bosque y en bosques de confianza. Ej.: Enterprise Admins. \\
+\key{Global} & Miembros del mismo dominio; permisos en el bosque y en dominios de confianza. Ej.: Admins. del dominio. \\
+\key{Dominio local} & Miembros de cualquier dominio de confianza; permisos solo en su dominio. Ej.: Administrators. \\
+\bottomrule
+\end{tabularx}
+\end{block}
+\scriptsize Grupos y SID conocidos:
+\href{https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/manage/understand-security-groups}{Microsoft Learn}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Kerberos}
+
+\begin{frame}{Autenticación Kerberos}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+Protocolo de autenticación por defecto de AD desde Windows 2000 (NTLM sigue existiendo como alternativa).
+Funciona con \key{tickets}: la contraseña nunca viaja por la red.
+\begin{itemize}
+  \scriptsize
+  \item \key{KDC} (\emph{Key Distribution Center}): reside en el DC y emite los tickets.
+  \item \key{krbtgt}: la cuenta cuya clave cifra los TGT.
+\end{itemize}
+\scriptsize
+\begin{enumerate}
+  \item \key{AS-REQ}: el cliente pide un TGT, con una marca de tiempo cifrada con su clave (preautenticación).
+  \item \key{AS-REP}: el KDC devuelve el TGT, cifrado con la clave de \cmd{krbtgt}.
+  \item \key{TGS-REQ}: el cliente pide un ticket de servicio presentando el TGT.
+  \item \key{TGS-REP}: el KDC lo devuelve, cifrado con la clave de la \key{cuenta del servicio}.
+  \item \key{AP-REQ}: el cliente presenta el ticket al servicio.
+\end{enumerate}
+\end{column}
+\begin{column}{0.4\textwidth}
+\centering
+\includegraphics[height=0.47\textheight]{img/kerberos.jpg}
+\begin{aviso}[Ataques que veremos]
+\scriptsize
+AS-REP Roasting (paso 2 sin preautenticación), Kerberoasting (paso 4 con SPN), Golden Ticket
+(clave de \cmd{krbtgt}), Silver Ticket (clave del servicio).
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{La base de datos del directorio}
+
+\begin{frame}{Cómo se nombra un objeto: el DN}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+Cada objeto tiene un \key{Distinguished Name} (DN): la ruta que indica su posición en el directorio, como la
+ruta de un fichero pero al revés.
+\begin{itemize}
+  \scriptsize
+  \item \key{DC} (\emph{Domain Component}): las partes del dominio. \cmd{it.uclm.local} \ra
+        \cmd{DC=it,DC=uclm,DC=local}.
+  \item \key{OU}: las unidades organizativas que lo contienen.
+  \item \key{CN} (\emph{Common Name}): el nombre del objeto.
+\end{itemize}
+\begin{block}{Ejemplo del laboratorio}
+\scriptsize
+\cmd{CN=empleado1,OU=Empleados,DC=corp,DC=local}\\
+RDN (nombre relativo): \cmd{CN=empleado1}
+\end{block}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Otros identificadores de un objeto}
+\scriptsize
+\begin{itemize}
+  \item \cmd{objectGUID}: no cambia nunca, aunque se mueva o se renombre.
+  \item \cmd{objectSid}: SID del dominio + RID.
+  \item \cmd{sAMAccountName}: \cmd{empleado1} (el de \cmd{CORP\textbackslash empleado1}).
+  \item \cmd{userPrincipalName}: \cmd{empleado1@corp.local}.
+\end{itemize}
+\end{block}
+\begin{block}{Protocolos que usan la base de datos}
+\scriptsize
+\key{LDAP} (consultas), \key{DRSR} (replicación entre DC; es lo que imita \key{DCSync} para sacar
+credenciales) y \key{Kerberos} (tickets; cambio de contraseña por \cmd{kpasswd}, puerto 464).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Esquema y particiones del directorio}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.54\textwidth}
+\cmd{ntds.dit} se divide en particiones lógicas (\emph{naming contexts}):
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\key{Schema} & Clases y atributos. Extensible; solo lo cambian los \emph{Schema Admins}. Se replica a todo el bosque. \\
+\key{Configuration} & Topología del bosque: sitios, subredes, servicios. Se replica a todo el bosque. \\
+\key{Domain} & Los objetos del dominio: usuarios, equipos, grupos, OUs. Una por dominio. \\
+\key{Aplicación} & Datos de aplicaciones; típicamente el DNS integrado en AD (\cmd{DomainDnsZones}, \cmd{ForestDnsZones}). \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{idea}[Por qué importa en seguridad]
+\begin{itemize}
+  \item \key{DCSync} y \cmd{secretsdump} extraen la partición \key{Domain}: los hashes.
+  \item La enumeración LDAP (ldeep, bloodyAD, BloodHound) recorre estas particiones.
+  \item El DNS integrado en AD se puede leer por LDAP: lo haremos en el 4.2 con \cmd{dnsDump}.
+\end{itemize}
+\end{idea}
+\end{column}
+\end{columns}
+\fuente{deephacking.tech --- Directorio y esquema de Active Directory}{https://deephacking.tech/}
+\end{frame}
+
+\begin{frame}{Para leer más}
+\footnotesize
+\begin{block}{Lecturas recomendadas de la introducción}
+\scriptsize
+\begin{itemize}
+  \item The Hacker Way --- Pentesting en Active Directory:
+        \href{https://thehackerway.com/2021/10/07/pentesting-en-active-directory-parte-1-conceptos-basicos/}{parte 1}
+        y \href{https://thehackerway.com/2021/10/11/pentesting-en-active-directory-parte-2-conceptos-basicos/}{parte 2}
+        (conceptos básicos).
+  \item Eloy Pérez --- \href{https://eloypgz.org/posts/attacking_ad/}{Attacking Active Directory}: el recorrido
+        completo, de la enumeración al dominio.
+  \item deephacking.tech --- \href{https://deephacking.tech/}{Directorio y esquema de Active Directory}.
+  \item Microsoft Learn --- \href{https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview}{Introducción a AD DS}.
+\end{itemize}
+\end{block}
+\begin{idea}[Y ahora, a montarlo]
+La teoría se entiende mucho mejor con un dominio delante. En la siguiente sección montamos
+\cmd{corp.local} paso a paso: lo usaremos en todo el bloque 4.
+\end{idea}
+\end{frame}
+
+% ======================================================================
+\section{Instalación y configuración del laboratorio}
+% ======================================================================
+
+\subsection{Opciones para tener un AD}
+
+\begin{frame}{Cinco formas de tener un Active Directory}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Opción} & \textbf{Qué es} & \textbf{Cuándo} \\
+\midrule
+\key{A}. Montarlo desde cero & Instalar Windows Server y Windows 10 en VirtualBox y crear el dominio a mano. \key{Es el laboratorio del bloque 4.} & Para entender cada pieza \\
+\key{B}. Descargarlo hecho & Las tres máquinas ya virtualizadas, con la misma red y los mismos usuarios. & Si vas justo de tiempo \\
+\key{C}. Repositorios de despliegue & Proyectos que montan un AD (a menudo vulnerable) con scripts: GOAD, vulnerable-AD, BadBlood\ldots & Para practicar ataques \\
+\key{D}. Plataformas online & TryHackMe, Hack The Box: la máquina ya está montada. Muchas salas son de pago. & Para empezar sin instalar nada \\
+\key{E}. Laboratorio de Microsoft & Microsoft Applied Skills: administrar AD DS, con laboratorio guiado y gratuito. & Para el lado administrativo \\
+\bottomrule
+\end{tabularx}
+\begin{aviso}[Entornos vulnerables]
+Los entornos de la opción C son \key{deliberadamente inseguros}: úsalos solo en redes aisladas de laboratorio,
+nunca conectados a la red de la universidad ni a la de casa con puentes.
+\end{aviso}
+\end{frame}
+
+\subsection{Opción A: montarlo desde cero}
+
+\portada{ej-lab}{Ejercicio --- monta tu laboratorio de Active Directory}
+{Montar en VirtualBox el dominio \cmd{corp.local}: un controlador de dominio \key{DC01} (Windows Server 2022, con DNS y
+DHCP) y dos clientes Windows 10 Pro, \key{WS01} y \key{WS02}, unidos al dominio. Es el laboratorio de todo el bloque 4.}
+{VirtualBox; las ISO de evaluación de Windows Server 2022 y de Windows 10 Pro 21H2; unos 12 GB de RAM libres y
+150 GB de disco para las tres máquinas.}
+{Se crea desde cero: red interna \cmd{intnet}, tres máquinas virtuales y, al final, una \key{instantánea} de cada una
+para volver al estado base después de cada práctica.}
+
+\begin{frame}{El laboratorio que vamos a montar}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{VM} & \textbf{Sistema y papel} & \textbf{IP} \\
+\midrule
+\cmd{DC01} & Windows Server 2022 Standard Evaluation (escritorio). DC, DNS y DHCP & \cmd{10.0.2.5} fija \\
+\cmd{WS01} & Windows 10 Pro 21H2. Cliente del dominio & \cmd{10.0.2.100} DHCP \\
+\cmd{WS02} & Windows 10 Pro 21H2. Cliente del dominio & \cmd{10.0.2.101} DHCP \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+Cada VM: \key{4096 MB} de RAM, \key{2 CPU}, disco de \key{50 GB}, adaptador en \key{red interna \cmd{intnet}}.
+
+\smallskip
+Dominio \cmd{corp.local}, NetBIOS \cmd{CORP}, nivel funcional Windows Server 2016. Ámbito DHCP \cmd{Lab}:
+\cmd{10.0.2.100}--\cmd{10.0.2.200}/24, con DNS \cmd{10.0.2.5}.
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}[
+  vm/.style={draw=uznavy, fill=uzlav!35, rounded corners=2pt, minimum width=1.75cm, minimum height=0.85cm, align=center, font=\tiny},
+  dcs/.style={vm, fill=uznavy, text=white}]
+  \draw[uznavy, dashed, rounded corners=5pt] (-2.9,-2.25) rectangle (2.9,1.2);
+  \node[font=\tiny\bfseries, text=uznavy, anchor=north west] at (-2.85,1.15) {Red interna intnet (sin Internet)};
+  \draw[uznavy, very thick] (-2.4,-0.3) -- (2.4,-0.3);
+  \node[dcs] (dc) at (0,0.5) {\textbf{DC01}\\10.0.2.5\\AD DS · DNS · DHCP};
+  \node[vm] (w1) at (-1.25,-1.3) {\textbf{WS01}\\10.0.2.100};
+  \node[vm] (w2) at (1.25,-1.3) {\textbf{WS02}\\10.0.2.101};
+  \foreach \x in {dc,w1,w2} \draw[uznavy, thick] (\x) -- (\x |- 0,-0.3);
+\end{tikzpicture}
+
+\smallskip
+\begin{block}{Credenciales}
+\scriptsize
+\cmd{CORP\textbackslash Administrador} / \cmd{Passw0rd} (administrador del dominio)\\
+\cmd{CORP\textbackslash empleado1} / \cmd{Passw0rd1} · \cmd{CORP\textbackslash empleado2} / \cmd{Passw0rd2}\\
+Locales: \cmd{.\textbackslash pepelu} / \cmd{1234} en WS01 · \cmd{.\textbackslash dimitry} / \cmd{1234} en WS02
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Qué necesitas descargar}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Windows Server 2022 (DC01)}
+\scriptsize
+\begin{itemize}
+  \item ISO de evaluación oficial (180 días):
+        \href{https://www.microsoft.com/es-es/evalcenter/download-windows-server-2022}{Microsoft Evaluation Center}.
+  \item Copia del profesor:
+        \href{https://pruebasaluuclm-my.sharepoint.com/:u:/g/personal/joseluis_martinez_uclm_es/EROdg9AbHjRNqCy8TaXIOgYB1Ma7p6kR7Zkuxg2G9xtbdw?e=VOuYcm}{\faDownload\ descargar}.
+  \item Alternativa, Windows Server 2019:
+        \href{https://info.microsoft.com/ww-landing-windows-server-2019.html?lcid=en-IN}{evaluación oficial}.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Windows 10 Pro (WS01 y WS02)}
+\scriptsize
+\begin{itemize}
+  \item ISO oficial:
+        \href{https://www.microsoft.com/es-es/software-download/windows10ISO}{Microsoft}. Desde Windows puede
+        ofrecerte actualizar en vez de descargar: ábrela desde Linux, macOS o con otro agente de usuario.
+  \item Copia del profesor:
+        \href{https://pruebasaluuclm-my.sharepoint.com/:u:/g/personal/joseluis_martinez_uclm_es/ESB452Kvu-5MiGlmbbVfG9UBu8TZcEIdDaYo2WN2zQe8fQ?e=AqcH1l}{\faDownload\ descargar}.
+  \item Máquinas ya virtualizadas de Windows 11:
+        \href{https://developer.microsoft.com/en-us/windows/downloads/virtual-machines/}{Microsoft Developer}.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\begin{aviso}[Windows 10 Pro, no Home]
+Las ediciones Home \key{no pueden unirse a un dominio}. En la instalación elige Pro (o Enterprise/Education).
+\end{aviso}
+\end{frame}
+
+% ---------------------------------------------------------------- Parte 1
+\subsubsection{Parte 1: el controlador de dominio DC01}
+
+\begin{frame}{DC01 --- crear la máquina virtual y su red}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.1}{Crear la VM}
+Nombre \cmd{DC01}, ISO de evaluación de Windows Server 2022 en español. Marca \gui{Omitir instalación
+desatendida} para instalar a mano. Hardware: \key{4096 MB} y \key{2 CPU}, sin EFI.
+\paso{1.2}{Red interna \cmd{intnet}}
+\ruta{Configuración \ra Red \ra Adaptador 1}: \gui{Red interna}, nombre \cmd{intnet}.
+
+\smallskip
+Las VMs de la misma red interna se ven entre sí, pero \key{no ven al anfitrión ni salen a Internet}. WS01 y
+WS02 usarán el mismo nombre.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-vm-dc01}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-hw-dc01}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-red-dc01}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- instalar Windows Server}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.3}{Instalación}
+Idioma, formato y teclado en español. De las cuatro ediciones, \key{Windows Server 2022 Standard Evaluation
+(experiencia de escritorio)}: la que trae interfaz gráfica. Tipo \gui{Personalizada: instalar solo el sistema
+operativo}, sobre el disco vacío.
+\paso{1.4}{Contraseña del Administrador}
+\cmd{Passw0rd}. Esta cuenta local pasará a ser \cmd{CORP\textbackslash Administrador} cuando el servidor se
+convierta en DC.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-edicion-srv}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-pass-admin}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- nombre del equipo e IP fija}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.5}{Renombrar a \cmd{DC01}}
+Windows pone un nombre aleatorio (\cmd{WIN-DJLHPRSVAVN}). \ruta{Configuración \ra Sistema \ra Acerca de \ra
+Cambiar el nombre de este equipo} \ra \cmd{DC01} y reiniciar. \key{Hazlo antes de crear el dominio}: renombrar
+un DC después es delicado.
+\paso{1.6}{IP estática}
+\ruta{Conexiones de red \ra Ethernet \ra Propiedades \ra IPv4}:
+\begin{itemize}
+  \scriptsize
+  \item IP \cmd{10.0.2.5}/24, puerta de enlace \cmd{10.0.2.1}.
+  \item DNS preferido \cmd{127.0.0.1}: el propio servidor será el DNS del dominio.
+\end{itemize}
+Comprueba con \cmd{ipconfig}. En \cmd{10.0.2.1} no hay nadie: el laboratorio no tiene Internet, y el dominio
+no lo necesita.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-nombre-dc01}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ip-dc01}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ipconfig-dc01}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- roles AD DS, DNS y DHCP}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.7}{Asistente de roles}
+En el Administrador del servidor: \ruta{Administrar \ra Agregar roles y características}. Instalación
+\gui{basada en características o en roles}; servidor de destino \cmd{DC01} (\cmd{10.0.2.5}).
+\paso{1.8}{Tres roles}
+\begin{itemize}
+  \scriptsize
+  \item \key{Servicios de dominio de Active Directory}.
+  \item \key{Servidor DNS}.
+  \item \key{Servidor DHCP}.
+\end{itemize}
+El asistente añade sus herramientas, incluida la Administración de directivas de grupo. En Confirmación,
+marca \gui{Reiniciar automáticamente} e Instalar.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-roles}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-roles-confirmar}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- promoverlo a controlador de dominio}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.9}{Roles instalados}
+El panel muestra AD DS, DHCP, DNS y Servicios de archivos. Pero instalar AD DS \key{no convierte todavía el
+servidor en DC}: falta promoverlo.
+\paso{1.10}{Nuevo bosque}
+La bandera de notificaciones (aviso amarillo) ofrece \gui{Promover este servidor a controlador de dominio}.
+\begin{aviso}[Cambia la opción por defecto]
+El asistente propone \gui{Agregar un controlador de dominio a un dominio existente}. Elige \key{Agregar un nuevo
+bosque}, con dominio raíz \cmd{corp.local}.
+\end{aviso}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-promover}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-nuevo-bosque}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- opciones del controlador de dominio}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.11}{Opciones del DC}
+\begin{itemize}
+  \scriptsize
+  \item Nivel funcional de bosque y dominio: \key{Windows Server 2016}, el más alto que ofrece.
+  \item Marcados \gui{Servidor DNS} y \gui{Catálogo global (GC)}; sin marcar RODC (solo lectura).
+  \item Contraseña \key{DSRM}: la del modo de restauración de servicios de directorio. En el laboratorio, la
+        misma: \cmd{Passw0rd}.
+\end{itemize}
+\paso{1.12}{Opciones de DNS}
+Sale \gui{No se puede crear una delegación para este servidor DNS}. Es normal: \cmd{corp.local} no cuelga de
+ninguna zona existente. Deja sin marcar \gui{Crear delegación DNS}.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-opciones-dc}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-opciones-dns}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- NetBIOS, rutas y requisitos previos}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.13}{Últimas pantallas}
+\begin{itemize}
+  \scriptsize
+  \item \key{NetBIOS}: el asistente propone \cmd{CORP}, el nombre corto de \cmd{CORP\textbackslash usuario}.
+  \item \key{Rutas}: la base de datos y sus registros en \cmd{C:\textbackslash Windows\textbackslash NTDS};
+        SYSVOL en \cmd{C:\textbackslash Windows\textbackslash SYSVOL}. Valores por defecto.
+  \item \key{Requisitos previos}: pasa con avisos esperables (criptografía de NT 4.0 y delegación DNS).
+        Instalar; el servidor se reinicia.
+\end{itemize}
+\begin{idea}[Recuerda estas rutas]
+\cmd{NTDS\textbackslash ntds.dit} es la base de datos con todos los hashes del dominio, y
+\cmd{SYSVOL} se comparte con todos los usuarios. Las dos saldrán en los ataques.
+\end{idea}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-netbios}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-rutas}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-requisitos}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- primer inicio de sesión y DHCP autorizado}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.14}{\cmd{CORP\textbackslash Administrador}}
+Tras el reinicio, la pantalla de inicio muestra el prefijo del dominio: \key{DC01 ya es controlador de
+dominio}.
+\paso{1.15}{Autorizar el DHCP en AD}
+En un dominio, un servidor DHCP \key{no reparte direcciones hasta que se autoriza en AD}: así se evitan
+servidores DHCP no controlados.
+
+\smallskip
+\ruta{Herramientas \ra DHCP}, clic derecho en DHCP \ra \gui{Administrar servidores autorizados}: debe aparecer
+\cmd{dc01.corp.local} con \cmd{10.0.2.5}. Si no, \gui{Autorizar}. IPv4 e IPv6 quedan con el icono verde.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-login-corp}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-dhcp-autorizados}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- crear el ámbito DHCP}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{1.16}{Ámbito nuevo}
+Clic derecho en \ruta{IPv4 \ra Ámbito nuevo}:
+\begin{itemize}
+  \scriptsize
+  \item Nombre: \cmd{Lab}.
+  \item Intervalo \cmd{10.0.2.100}--\cmd{10.0.2.200}, longitud 24.
+  \item Exclusiones: ninguna (el DC, \cmd{10.0.2.5}, ya queda fuera).
+  \item Concesión: la de por defecto.
+  \item \gui{Configurar estas opciones ahora}.
+  \item Enrutador: \cmd{10.0.2.1}.
+  \item Dominio primario \cmd{corp.local} y \key{servidor DNS \cmd{10.0.2.5}}.
+  \item WINS: vacío. \gui{Activar este ámbito ahora}.
+\end{itemize}
+\begin{idea}[La clave del laboratorio]
+Los clientes encuentran el dominio \key{preguntando a su DNS}: tienen que usar el DC como DNS.
+\end{idea}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ambito-nombre}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ambito-intervalo}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ambito-router}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ambito-dns}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DC01 --- comprobar el ámbito y los enlaces}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1.17}{Opciones del ámbito}
+En \ruta{Ámbito [10.0.2.0] Lab \ra Opciones de ámbito}, tres opciones:
+\begin{itemize}
+  \scriptsize
+  \item \cmd{003} Enrutador: \cmd{10.0.2.1}.
+  \item \cmd{006} Servidores DNS: \cmd{10.0.2.5}.
+  \item \cmd{015} Nombre de dominio DNS: \cmd{corp.local}.
+\end{itemize}
+\paso{1.18}{Enlaces del servidor}
+\ruta{IPv4 \ra Propiedades \ra Opciones avanzadas \ra Enlaces}: la interfaz Ethernet con \cmd{10.0.2.5}
+debe estar marcada. Si la lista sale vacía, la IP del servidor no es estática.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-ambito-opciones}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-dhcp-enlaces}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Parte 2
+\subsubsection{Parte 2: el cliente WS01}
+
+\begin{frame}{WS01 --- máquina virtual e instalación}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{2.1}{Crear la VM}
+\cmd{WS01} con \cmd{Win10\_21H2\_Spanish\_x64.iso}, \gui{Omitir instalación desatendida}, 4096 MB, 2 CPU y
+disco VDI de 50 GB de reserva dinámica.
+\paso{2.2}{Misma red interna}
+Adaptador 1 en \gui{Red interna} \cmd{intnet}, el mismo nombre que DC01. Si no coincide, las VMs quedan en
+redes distintas y no se ven.
+\paso{2.3}{Instalación}
+\gui{No tengo clave de producto}, edición \key{Windows 10 Pro} e instalación personalizada sobre el disco
+vacío.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-vm-ws01}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-red-ws01}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-edicion-w10}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{WS01 --- configuración inicial sin Internet}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{2.4}{Región y teclado}
+España y teclado Español.
+\paso{2.5}{Sin conexión}
+La red interna no tiene Internet: sale \gui{Red no identificada}. Pulsa \gui{No tengo Internet} y luego
+\gui{Continuar con la configuración limitada}. Así se crea una \key{cuenta local} en vez de una cuenta
+Microsoft.
+\paso{2.6}{Cuenta local}
+Usuario \cmd{pepelu}, contraseña \cmd{1234}. Solo existe en WS01: sirve para entrar antes de unirlo al dominio
+y, después, como cuenta local.
+\paso{2.7}{Privacidad}
+Ninguna opción afecta al dominio: \gui{No} en casi todas y solo los datos de diagnóstico requeridos.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-sin-internet}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-config-limitada}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-usuario-local}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{WS01 --- nombre del equipo y DNS}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{2.8}{Renombrar a \cmd{WS01}}
+\ruta{Configuración \ra Sistema \ra Acerca de}: \cmd{DESKTOP-I90V4US} \ra \cmd{WS01} y reiniciar.
+Escribir \cmd{WS01.corp.local} da \gui{El nombre del equipo no es válido}: el nombre no admite puntos.
+\key{El sufijo \cmd{corp.local} se añade solo} al unirse al dominio.
+\paso{2.9}{El DC como DNS}
+IPv4 en automático, pero el DNS a mano: preferido \cmd{10.0.2.5} (DC01) y alternativo \key{vacío}.
+Es \key{el requisito más importante} para unirse al dominio. Con el DHCP del DC activo también serviría
+el DNS automático (la opción 006 ya reparte \cmd{10.0.2.5}).
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-nombre-ws01}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-dns-ws01}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Parte 3
+\subsubsection{Parte 3: unir los clientes al dominio}
+
+\begin{frame}{Dominio --- detección de redes y la IP del DHCP}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{3.1}{Detección de redes en WS01}
+En \ruta{Configuración de uso compartido avanzado}, en los perfiles Privado e Invitado o público: activar la
+\key{detección de redes} y el \key{uso compartido de archivos e impresoras}. En \gui{Todas las redes}, el uso
+compartido de carpetas públicas.
+
+\smallskip
+Útil en el laboratorio, aunque no imprescindible para unirse al dominio.
+\paso{3.2}{IP por DHCP}
+Con el ámbito activo, \cmd{ipconfig} muestra \cmd{10.0.2.100} (la primera del ámbito), sufijo DNS
+\cmd{corp.local} y puerta de enlace \cmd{10.0.2.1}. \cmd{ping 10.0.2.5} confirma que llega al DC.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-uso-compartido}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-ipconfig-ws01}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Dominio --- unir WS01 al dominio}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{3.3}{Obtener acceso a trabajo o escuela}
+En Configuración, busca \gui{dominio} \ra \gui{Obtener acceso a trabajo o escuela} \ra \gui{Conectar} \ra abajo,
+\gui{Unir este dispositivo a un dominio local de Active Directory}.
+\begin{itemize}
+  \scriptsize
+  \item Dominio: \cmd{corp.local}.
+  \item Credenciales de alguien con permiso para unir equipos: \cmd{CORP\textbackslash Administrador}.
+  \item El asistente ofrece añadir una cuenta del dominio como administradora local: aquí,
+        \cmd{CORP\textbackslash Administrador}. Reiniciar.
+\end{itemize}
+Lo mismo, desde \ruta{Sistema \ra Cambiar el nombre de este equipo (avanzado) \ra Cambiar \ra Dominio}, o con
+PowerShell:
+\begin{ws}
+Add-Computer -DomainName corp.local -Restart
+\end{ws}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-unir-enlace}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-unir-dominio}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-unir-cuenta}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dominio --- cuentas del dominio y locales}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{3.4}{Usuario del dominio}
+Tras el reinicio se ofrece \cmd{corp\textbackslash administrador}. Al entrar sale \gui{Te damos la bienvenida}:
+Windows crea el \key{perfil} del usuario del dominio en WS01 la primera vez que inicia sesión.
+\paso{3.5}{Cuenta local}
+Ahora Windows propone usuarios del dominio. Para una cuenta local: \gui{Otro usuario} y el nombre con
+\cmd{.\textbackslash}, es decir, \cmd{.\textbackslash pepelu} / \cmd{1234}. Debajo aparece \gui{Iniciar sesión
+en WS01}: la cuenta es local, no del dominio.
+\begin{idea}[Dos bases de datos de cuentas]
+\cmd{CORP\textbackslash usuario} se valida contra el DC (\cmd{ntds.dit}); \cmd{.\textbackslash usuario}, contra la
+SAM del propio equipo.
+\end{idea}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-login-admin-ws01}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-login-local}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-escritorio-ws01}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dominio --- comprobar la resolución DNS}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{3.6}{\cmd{nslookup corp.local}}
+Devuelve \cmd{10.0.2.5}: el cliente encuentra el dominio a través del DNS de DC01.
+
+\medskip
+Las líneas \gui{DNS request timed out} y \gui{Servidor: UnKnown} salen porque \key{no hay zona de búsqueda
+inversa}: \cmd{nslookup} intenta averiguar el nombre de \cmd{10.0.2.5} y no lo encuentra. No afecta al
+dominio.
+
+\begin{block}{Para quitar el aviso}
+\scriptsize
+En el DNS de DC01, crea la zona inversa \cmd{2.0.10.in-addr.arpa} con el registro PTR del DC.
+\end{block}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.81\textheight]{lab-nslookup}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dominio --- el segundo cliente: WS02}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\paso{3.7}{Repite las partes 2 y 3}
+Instala una máquina \key{nueva desde la ISO} con estos cambios:
+\begin{itemize}
+  \item VM \cmd{WS02}, en la misma red interna \cmd{intnet}.
+  \item Usuario local \cmd{dimitry} / \cmd{1234}.
+  \item Nombre del equipo \cmd{WS02}.
+  \item Únela a \cmd{corp.local} con \cmd{CORP\textbackslash Administrador}.
+\end{itemize}
+\key{Comprobación}: recibe por DHCP otra IP del ámbito (probablemente \cmd{10.0.2.101}), \cmd{nslookup
+corp.local} devuelve \cmd{10.0.2.5} y puedes iniciar sesión con \cmd{corp\textbackslash administrador}. En el DC,
+WS02 aparece junto a WS01 en el contenedor \cmd{Computers}.
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{aviso}[No clones WS01]
+El clon sería idéntico: mismo nombre, \key{mismo SID de máquina} y misma configuración. Chocaría con WS01 en el
+dominio.
+
+\smallskip
+Si quieres ahorrar tiempo, clona \key{antes} de la configuración inicial y generaliza el clon con
+\cmd{sysprep /generalize /oobe}.
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Parte 4
+\subsubsection{Parte 4: usuarios del dominio y primeras pruebas}
+
+\begin{frame}{Usuarios --- la OU \texttt{Empleados} y sus usuarios}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{4.1}{Unidad organizativa}
+\ruta{Herramientas \ra Usuarios y equipos de Active Directory}; clic derecho en \cmd{corp.local} \ra
+\ruta{Nuevo \ra Unidad organizativa} \ra \cmd{Empleados}. Recuerda: \cmd{Users} y \cmd{Computers} no admiten
+GPO propias; una OU sí.
+\paso{4.2}{Usuarios}
+Clic derecho en \cmd{Empleados} \ra \ruta{Nuevo \ra Usuario}. Nombre de inicio de sesión
+\cmd{empleado1@corp.local}; el asistente completa \cmd{CORP\textbackslash empleado1}. Las cuatro casillas de
+la contraseña, sin marcar.
+
+\smallskip
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Usuario} & \textbf{Inicio de sesión} & \textbf{Contraseña} \\
+\midrule
+\cmd{empleado1} & \cmd{CORP\textbackslash empleado1} & \cmd{Passw0rd1} \\
+\cmd{empleado2} & \cmd{CORP\textbackslash empleado2} & \cmd{Passw0rd2} \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ou-nueva}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-usuario-nuevo}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-usuario-pass}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-usuarios-ou}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Usuarios --- \texttt{empleado1} en WS01 y el firewall}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{4.3}{Iniciar sesión como \cmd{corp\textbackslash empleado1}}
+\gui{Otro usuario}; debajo aparece \gui{Iniciar sesión en corp}: se valida contra el DC. Windows crea su perfil.
+\paso{4.4}{Red y firewall}
+\cmd{ipconfig} confirma \cmd{10.0.2.100}. \key{Win+R} \ra \cmd{wf.msc} abre el firewall con seguridad
+avanzada.
+\paso{4.5}{Responder al ping}
+Windows 10 no responde al ping por defecto (el primer ping desde DC01 pierde el 100\,\%). En Reglas de
+entrada, habilita \gui{Archivos e impresoras compartidos (petición eco: ICMPv4 de entrada)}, o bien:
+\begin{ws}
+Enable-NetFirewallRule -Name FPS-ICMP4-ERQ-In
+\end{ws}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{lab-login-empleado1}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{lab-ipconfig-empleado1}
+
+\smallskip
+\shot[width=0.98\linewidth,height=0.40\textheight]{lab-firewall-icmp}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Usuarios --- ping desde DC01 a WS01 por nombre}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\paso{4.6}{\cmd{ping ws01.corp.local}}
+Desde DC01 responde \cmd{10.0.2.100} sin pérdidas.
+
+\medskip
+Que el nombre se resuelva demuestra que \key{WS01 se registró solo en el DNS del dominio} al unirse.
+\cmd{ping ws01} a secas también funciona: el DC añade el sufijo \cmd{corp.local}.
+
+\begin{block}{Comprobaciones finales}
+\scriptsize
+Desde cada máquina: \cmd{ping 10.0.2.5}, \cmd{ping dc01.corp.local}, \cmd{ping ws01.corp.local} y
+\cmd{ping ws02.corp.local}. Si funciona por IP pero no por nombre, el DNS no apunta al DC.
+\end{block}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=0.98\linewidth,height=0.81\textheight]{lab-ping-ws01}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Parte 5
+\subsubsection{Parte 5: instantánea y problemas frecuentes}
+
+\begin{frame}[fragile]{Instantánea del laboratorio base}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+Con todo funcionando, \key{congela el laboratorio}: después de cada práctica volverás a él en segundos en vez
+de reinstalar.
+\begin{enumerate}
+  \item Apaga desde Windows \key{primero los clientes y luego DC01}. Con las VMs apagadas, la instantánea es más
+        pequeña y no guarda la memoria.
+  \item En VirtualBox: \ruta{DC01 \ra Instantáneas \ra Tomar}. Nombre
+        \cmd{AD-base}: los temas siguientes la llaman así. La fecha, en la descripción.
+  \item Repite con WS01 y WS02, con el mismo nombre.
+\end{enumerate}
+\begin{host}
+VBoxManage snapshot DC01 take AD-base
+VBoxManage snapshot WS01 take AD-base
+VBoxManage snapshot WS02 take AD-base
+\end{host}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Volver al estado base}
+\scriptsize
+VM apagada \ra \ruta{Instantáneas} \ra \cmd{AD-base} \ra \gui{Restaurar}.
+\end{block}
+\begin{aviso}[Restaura siempre todas a la vez]
+Cada cliente y el DC comparten la contraseña de la \key{cuenta de equipo}, que Windows cambia sola cada 30
+días. Si restauras solo una VM pueden desincronizarse, y el cliente dirá: \gui{Error en la relación de
+confianza entre esta estación de trabajo y el dominio principal}.
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Problemas frecuentes de conectividad}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{block}{El DNS: el error más habitual}
+\scriptsize
+\begin{itemize}
+  \item El cliente encuentra el DC \key{por DNS}: el DNS preferido tiene que ser \cmd{10.0.2.5}.
+  \item Sin DNS alternativo externo (\cmd{8.8.8.8}): si el cliente cambia a él, deja de encontrar el dominio.
+  \item Valida por nombre, no solo por IP: \cmd{ping dc01.corp.local}, \cmd{nslookup corp.local}.
+\end{itemize}
+\end{block}
+\begin{block}{Edición de Windows}
+\scriptsize
+Solo Pro, Enterprise o Education ven \gui{Unir este dispositivo a un dominio}. La Home no.
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{El firewall y el ping}
+\scriptsize
+Windows bloquea el ICMP entrante: los pings entre estaciones fallan. Habilita la regla de eco ICMPv4 (paso 4.5)
+en vez de desactivar el firewall entero.
+\end{block}
+\begin{block}{Detección de redes}
+\scriptsize
+Si al unir el equipo falla la búsqueda del dominio, activa en el DC y en el cliente la detección de redes y
+el uso compartido de archivos e impresoras.
+\end{block}
+\begin{block}{Diagnóstico rápido desde el cliente}
+\scriptsize
+\cmd{nltest /dsgetdc:corp.local} localiza un DC del dominio; \cmd{Test-ComputerSecureChannel} comprueba la
+relación de confianza del equipo.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Referencias para montar tu propio AD}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Guías paso a paso}
+\scriptsize
+\begin{itemize}
+  \item The Hacker Way --- laboratorio de AD con Windows Server 2022:
+        \href{https://thehackerway.com/2023/02/15/como-montar-un-laboratorio-de-active-directory-con-windows-server-2022-parte-1-de-2/}{parte 1} y
+        \href{https://thehackerway.com/2023/02/22/como-montar-un-laboratorio-de-active-directory-con-windows-server-2022-parte-2-de-2/}{parte 2}.
+  \item Raj Upadhyay --- AD home lab en VirtualBox:
+        \href{https://upadhyayraj.medium.com/lets-build-active-directory-home-la-22ca9a9b81d6}{medium.com}.
+  \item Ejemplos de despliegue:
+        \href{https://pruebasaluuclm-my.sharepoint.com/:b:/g/personal/joseluis_martinez_uclm_es/EcXZSYJMqJRAvvWFUSXQIQEBqjv1Pvoo8PT9fBGFjOsFVQ?e=OqgGwQ}{guía en PDF},
+        \href{https://www.ibm.com/docs/en/storage-scale-bda?topic=support-install-configure-active-directory}{IBM}
+        y \href{https://www.youtube.com/watch?v=VXxH4n684HE}{vídeo}.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Laboratorios para seguridad}
+\scriptsize
+\begin{itemize}
+  \item \href{https://blog.spookysec.net/ad-lab-1/}{Spookysec} ·
+        \href{https://medium.com/@vartaisecurity/lab-building-guide-virtual-active-directory-5f0d0c8eb907}{Vartai Security} ·
+        \href{https://sec-consult.com/blog/detail/creating-active-directory-labs-for-blue-and-red-teams/}{SEC Consult}
+  \item \href{https://adsecurity.org/?p=2653}{ADSecurity} ·
+        \href{https://www.hackingarticles.in/active-directory-pentesting-lab-setup/}{Hacking Articles} ·
+        \href{https://guglia001.github.io/articulos/ad/lab/AD-LAB/}{guglia001}
+  \item n4xh4ck5 --- Euskalhack 2022:
+        \href{https://github.com/n4xh4ck5/Euskalhack2022/blob/main/Euskalhack_PENTEST_ACTIVE_DIRECTORY_ROCKS_setup_lab.pdf}{Pentest Active Directory Rocks}
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Opción B: máquinas ya virtualizadas}
+
+\begin{frame}{Opción B --- descargar el laboratorio hecho}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+Las tres máquinas ya instaladas y configuradas, listas para importar en VirtualBox:
+\begin{itemize}
+  \item Windows Server 2022: \cmd{DC01}.
+  \item Windows 10 Pro: \cmd{WS01}.
+  \item Windows 10 Pro: \cmd{WS02}.
+\end{itemize}
+\href{https://pruebasaluuclm-my.sharepoint.com/:f:/g/personal/joseluis_martinez_uclm_es/EtiXIEATaxlBq174sHck_LMB8WZI0qcLdNocamHlS0XdgQ}{\faDownload\ \textbf{Descargar las máquinas}}
+
+\begin{idea}[La misma configuración]
+Misma red, mismo dominio y mismos usuarios que la opción A: todo lo del bloque 4 funciona igual.
+\end{idea}
+\end{column}
+\begin{column}{0.5\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Máquina} & \textbf{Datos} \\
+\midrule
+\cmd{DC01.corp.local} & \cmd{10.0.2.5} fija. \cmd{Administrador} / \cmd{Passw0rd} \\
+\cmd{WS01.corp.local} & IP por DHCP. Local \cmd{pepelu} / \cmd{1234}; dominio \cmd{empleado1} / \cmd{Passw0rd1} \\
+\cmd{WS02.corp.local} & IP por DHCP. Local \cmd{dimitry} / \cmd{1234}; dominio \cmd{empleado2} / \cmd{Passw0rd2} \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Opción C: repositorios y entornos vulnerables}
+
+% Notas del pptx original. Soluciones al GOAD:
+%   https://www.linkedin.com/posts/hany-soliman-48a63321a_github-orange-cyberdefensegoad-game-of-activity-6995650029159886848-BTww/
+% Soluciones al ExploseLab: https://www.youtube.com/watch?v=d3QFLLOqefo y https://www.youtube.com/watch?v=zx4pJ2XewYo
+\begin{frame}{Entornos de AD ya desplegados}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+Montar el dominio a mano enseña los fundamentos. Para practicar \key{ataques} conviene un entorno con fallos
+ya sembrados. Hay tres familias:
+\begin{enumerate}
+  \item \key{Sembrar fallos en tu dominio}: \href{https://github.com/safebuffer/vulnerable-AD}{vulnerable-AD}, \href{https://github.com/davidprowe/BadBlood}{BadBlood}. Un script en tu DC crea las malas
+        configuraciones.
+  \item \key{Laboratorio completo llave en mano}: \href{https://github.com/Orange-Cyberdefense/GOAD}{GOAD} (\emph{Game of Active Directory}), un bosque con varios
+        dominios desplegado con Vagrant y Ansible.
+  \item \key{Plataformas guiadas online}: \href{https://tryhackme.com}{TryHackMe}, \href{https://www.hackthebox.com}{Hack The Box}. Teoría y máquina ya montada.
+\end{enumerate}
+\scriptsize
+Otros proyectos: \href{https://browninfosecguy.com/Active-Directory-Lab-Setup-Tool}{ADPentestLab}, \href{https://github.com/StefanScherer/adfs2}{ADFS2}, \href{https://github.com/Marshall-Hallenbeck/red_team_attack_lab}{red\_team\_attack\_lab}, \href{https://github.com/clong/DetectionLab}{DetectionLab}, \href{https://github.com/AutomatedLab/AutomatedLab}{AutomatedLab}, \href{https://github.com/Ashifcoder/exposelab}{ExposeLab} y el
+\href{https://www.youtube.com/watch?v=JkQjW7dmXiI}{laboratorio de Jorge Escarabias en el CCN-CERT} (vídeo).
+% REVISAR: nombre tal como venía en el pptx original ("Jorge Escarabias en CCN-CERT"); comprobar la grafía.
+% El pptx decía "ExploseLab"; el repositorio enlazado se llama exposelab (ExposeLab).
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/goad.jpg}
+
+\scriptsize GOAD: varios dominios y bosques con confianzas entre ellos.
+\begin{aviso}[Deliberadamente inseguros]
+Úsalos solo en redes aisladas de laboratorio.
+\end{aviso}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{vulnerable-AD}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Script de PowerShell que se ejecuta \key{en tu controlador de dominio} y siembra fallos reales y aleatorios.
+Necesita el módulo de AD para PowerShell (RSAT). \key{Nunca en producción.}
+
+\medskip
+Fallos que crea y dónde los atacaremos:
+\begin{itemize}
+  \scriptsize
+  \item Kerberoasting y AS-REP Roasting: SPN y cuentas sin preautenticación (4.3).
+  \item DCSync: derechos de replicación a cuentas que no son administradores (4.5).
+  \item Abuso de ACL/ACE y DnsAdmins: rutas de escalada (4.5).
+  \item Credenciales por defecto o en la descripción (4.2).
+  \item Pass-the-Hash, Pass-the-Ticket, Silver y Golden Ticket (4.5).
+  \item Firma SMB deshabilitada: NTLM relay (4.3).
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{dc}
+# En el DC, PowerShell como administrador
+IEX((New-Object Net.WebClient).DownloadString(
+ "https://raw.githubusercontent.com/
+  safebuffer/vulnerable-AD/master/vulnad.ps1"))
+Invoke-VulnAD -UsersLimit 100 `
+  -DomainName "corp.local"
+\end{dc}
+% La URL va partida para que quepa: en la práctica, en una sola línea.
+\begin{aviso}[Haz antes una instantánea]
+El script cambia muchas cosas del dominio. Toma una instantánea del laboratorio base y vuelve a ella al
+terminar.
+\end{aviso}
+\end{column}
+\end{columns}
+\fuente{safebuffer/vulnerable-AD}{https://github.com/safebuffer/vulnerable-AD}
+\end{frame}
+
+\begin{frame}{GOAD, BadBlood y otros}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{GOAD --- Game of Active Directory}
+\scriptsize
+Bosque con varios dominios, vulnerable, desplegado con Vagrant y Ansible. Incluye delegaciones, ADCS (ESC1 a
+ESC8), confianzas y ACL abusables. Es el laboratorio de referencia del sector.
+
+\smallskip
+Variantes para equipos modestos: \key{GOAD-Light} (menos máquinas), \key{GOAD-Mini}, \key{NHA}.
+
+\smallskip
+\url{https://github.com/Orange-Cyberdefense/GOAD}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{BadBlood}
+\scriptsize
+Rellena un dominio con miles de usuarios, grupos, OUs y ACL aleatorias para que parezca una empresa real.
+Ideal para practicar la enumeración con BloodHound.
+
+\smallskip
+\url{https://github.com/davidprowe/BadBlood}
+\end{block}
+\begin{block}{Otros}
+\scriptsize
+\href{https://ludus.cloud}{\textbf{Ludus}} y \href{https://github.com/clong/DetectionLab}{\textbf{DetectionLab}}: entornos con telemetría para el equipo azul. \href{https://tryhackme.com}{TryHackMe}
+\href{https://tryhackme.com/room/attacktivedirectory}{\textbf{Attacktive Directory}} y los \href{https://www.hackthebox.com/hacker/pro-labs}{\textbf{Pro Labs}} de HTB: retos guiados.
+\end{block}
+\end{column}
+\end{columns}
+\begin{idea}[Por dónde empezar]
+Primero guiado (TryHackMe) \ra después siembra fallos en tu laboratorio (vulnerable-AD) \ra al final, el bosque
+completo (GOAD).
+\end{idea}
+\end{frame}
+
+\subsection{Opciones D y E: plataformas y Microsoft}
+
+% Más recursos (de pago, algunos): https://twitter.com/aacle_/status/1597105674378309633
+\begin{frame}{Opciones D y E --- plataformas online y Microsoft}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\begin{block}{D. Plataformas de entrenamiento}
+\scriptsize
+\begin{itemize}
+  \item \href{https://tryhackme.com}{\textbf{TryHackMe}}: algunas salas de AD son gratuitas (\href{https://tryhackme.com/room/winadbasics}{\emph{Active Directory Basics}},
+        \href{https://tryhackme.com/room/attacktivedirectory}{\emph{Attacktive Directory}}).
+  \item \href{https://www.hackthebox.com}{\textbf{Hack The Box}}: la mayoría de máquinas y los \href{https://www.hackthebox.com/hacker/pro-labs}{Pro Labs} son de pago.
+\end{itemize}
+No hay que instalar nada, pero el entorno no es tuyo: no puedes cambiar su configuración ni ver el lado del
+administrador.
+\end{block}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{block}{E. Microsoft Applied Skills: administrar AD DS}
+\scriptsize
+Laboratorio oficial y guiado de Microsoft, \key{gratuito}, con evaluación en un laboratorio real:
+\begin{itemize}
+  \item implementar y mantener controladores de dominio;
+  \item configurar la topología (sitios, replicación, confianzas);
+  \item crear y administrar usuarios, grupos, equipos y OUs;
+  \item crear y configurar GPO;
+  \item administrar la seguridad (delegación, contraseñas, auditoría).
+\end{itemize}
+\href{https://learn.microsoft.com/es-es/credentials/applied-skills/administer-active-directory-domain-services/}{learn.microsoft.com}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Una ruta de prácticas}
+
+\begin{frame}{Ruta de laboratorio: de cero a administrador del dominio}
+\footnotesize
+Objetivos progresivos sobre tus laboratorios gratuitos: \href{https://github.com/safebuffer/vulnerable-AD}{vulnerable-AD} (un dominio) y \href{https://github.com/Orange-Cyberdefense/GOAD}{GOAD} (varios bosques).
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}r X r@{}}
+\toprule
+& \textbf{Objetivo} & \textbf{Tema} \\
+\midrule
+1 & Enumerar el dominio (BloodHound, ldeep, NetExec) & 4.2 \\
+2 & AS-REP Roasting sin credenciales & 4.2--4.3 \\
+3 & Acceso inicial: password spraying, NTLM relay & 4.3 \\
+4 & Kerberoasting y crackeo offline & 4.3 \\
+5 & Escalada local en el equipo comprometido & 4.4 \\
+6 & Abuso de ACL (GenericAll, WriteDacl) & 4.5 \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\begin{column}{0.48\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}r X r@{}}
+\toprule
+& \textbf{Objetivo} & \textbf{Tema} \\
+\midrule
+7 & Movimiento lateral: Pass-the-Hash, Pass-the-Ticket & 4.5 \\
+8 & Delegaciones de Kerberos (sin restricciones, RBCD) & 4.5 \\
+9 & DCSync y volcado de \cmd{ntds.dit} & 4.5 \\
+10 & Golden y Silver Ticket (persistencia) & 4.5 \\
+11 & Confianzas entre bosques (solo GOAD) & 4.5 \\
+12 & Defensa: búsqueda de amenazas y bastionado & 4.5 \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\end{columns}
+\scriptsize Formato de «objetivos de aprendizaje» inspirado en el CRTP (N. Mittal), adaptado a laboratorios libres.
+\end{frame}
+
+\begin{frame}{Dónde practicar cada técnica}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Buscar máquinas por técnica}
+\scriptsize
+\begin{itemize}
+  \item \href{https://htbmachines.github.io}{htbmachines.github.io}: máquinas de Hack The Box filtrables por
+        técnica (ADCS, Kerberoasting, ACL, RBCD\ldots), con write-up y vídeo de S4vitar.
+  \item \href{https://vvblist.github.io/\#+active\%20directory}{vvblist.github.io}: buscador de máquinas
+        vulnerables por etiqueta; filtro \cmd{\#active directory}.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Montar tu propio AD vulnerable}
+\scriptsize
+\begin{itemize}
+  \item \href{https://github.com/WaterExecution/vulnerable-AD-plus}{vulnerable-AD-plus}: fork de vulnerable-AD
+        con más fallos.
+  \item \href{https://github.com/s4vitar/AD-AutomationLab}{s4vitar/AD-AutomationLab}: despliegue automatizado
+        de un AD vulnerable.
+  \item \href{https://github.com/cfalta/adsec}{cfalta/adsec} --- \emph{AD Security 101}: curso gratuito con
+        diapositivas, guía de laboratorio y ejercicios por vector de ataque.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+\section{Administración del dominio}
+% ======================================================================
+
+\subsection{La base de datos en el DC}
+
+\begin{frame}{\texttt{ntds.dit}: el directorio en disco}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+La base de datos de AD está en el DC, en
+\begin{center}\cmd{C:\textbackslash Windows\textbackslash NTDS\textbackslash ntds.dit}\end{center}
+\begin{itemize}
+  \scriptsize
+  \item \cmd{ntds.dit}: la base de datos (motor ESE).
+  \item \cmd{edb.log} y \cmd{edb*.log}: registros de transacciones. Cada cambio se escribe primero ahí y
+        después pasa a la base de datos.
+  \item \cmd{edb.chk}: punto de control (qué parte de los registros ya está aplicada).
+\end{itemize}
+\begin{aviso}[Bloqueado mientras el DC funciona]
+El fichero está en uso: no se puede copiar sin más. Los atacantes lo sacan con instantáneas de volumen
+(\cmd{vssadmin}, \cmd{ntdsutil}) o, sin tocar el disco, con DCSync.
+\end{aviso}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=\linewidth,height=0.81\textheight]{ntds}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Usuarios, OUs, grupos y permisos}
+
+\portada{ej-admin}{Ejercicio --- administra tu dominio}
+{Hacer en \cmd{corp.local} las tareas básicas de un administrador de AD: usuarios, grupos, unidades organizativas, una
+GPO con un script de inicio de sesión y una carpeta compartida. Ver desde dentro lo que después enumeraremos desde fuera.}
+{En DC01: \gui{Usuarios y equipos de Active Directory}, \gui{Administración de directivas de grupo} y el Administrador
+del servidor. En WS01, sesiones de usuarios del dominio para comprobarlo.}
+{Nuevos usuarios, un grupo con todos ellos, la OU \cmd{Profesores}, una GPO vinculada a ella y la carpeta compartida
+\cmd{departamental}. Empieza desde la instantánea \cmd{AD-base} y haz otra al terminar.}
+
+\begin{frame}{Usuarios y equipos de Active Directory}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\ruta{Herramientas \ra Usuarios y equipos de Active Directory}.
+\begin{itemize}
+  \scriptsize
+  \item Las \key{carpetas} son lógicas: sirven para agrupar objetos.
+  \item Las carpetas con un \key{icono de libro} dentro son OUs. Ejemplo: \cmd{Domain Controllers}.
+  \item En \cmd{Computers} aparecen las estaciones unidas al dominio (WS01, WS02); en \cmd{Domain Controllers},
+        el equipo que hace de DC.
+\end{itemize}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{aduc-menu}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{aduc-contenedores}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{aduc-equipos}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{aduc-dc}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Crear usuarios}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+En \cmd{Users} están los usuarios creados por nosotros y los que vienen \key{por defecto} (Administrador,
+Invitado, \cmd{krbtgt}\ldots) junto con los grupos predefinidos.
+
+\medskip
+Para crear uno: clic derecho en el contenedor u OU \ra \ruta{Nuevo \ra Usuario}. También se puede desde el
+\gui{Centro de administración de Active Directory}.
+\begin{idea}[Desde PowerShell]
+\scriptsize
+\cmd{New-ADUser empleado3 -AccountPassword (Read-Host -AsSecureString) -Enabled \$true}
+\end{idea}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.81\textheight]{aduc-nuevo-usuario}\hfill\shot[width=0.495\linewidth,height=0.81\textheight]{aduc-usuarios}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Unidades organizativas y grupos}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\begin{block}{OU}
+\scriptsize
+\ruta{Nuevo \ra Unidad organizativa}, por ejemplo un departamento \cmd{Profesores}. Después se arrastran a ella
+los usuarios y equipos. Solo así se les pueden aplicar GPO propias.
+\end{block}
+\begin{block}{Grupos}
+\scriptsize
+\ruta{Nuevo \ra Grupo}.
+\begin{itemize}
+  \item \key{Ámbito}: Universal (todo el bosque), Global (todos los dominios), Dominio local (el actual).
+  \item \key{Tipo}: \key{Seguridad} (para dar permisos y aplicar directivas) o \key{Distribución} (listas de
+        correo).
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=\linewidth,height=0.40\textheight]{aduc-ou}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{aduc-grupo}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Miembros de un grupo}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\begin{itemize}
+  \item Pestaña \gui{Miembros}: añadir usuarios al grupo y ver quién lo forma.
+  \item Pestaña \gui{Miembro de} de un usuario: a qué grupos pertenece.
+  \item Un grupo tiene miembros \key{y puede ser miembro de otros grupos}.
+\end{itemize}
+\begin{aviso}[Grupos anidados]
+Si \cmd{TestGroup} se hace miembro de \cmd{Administradores}, \key{todos} sus miembros pasan a ser
+administradores. Con varios niveles de anidamiento nadie se da cuenta: BloodHound lo encuentra en segundos.
+\end{aviso}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{grupo-miembros}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{usuario-miembrode}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{grupo-admins}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Permisos de los objetos: las DACL}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\begin{enumerate}
+  \item \ruta{Ver \ra Características avanzadas}.
+  \item En las propiedades de cualquier objeto aparece la pestaña \gui{Seguridad}, con sus permisos.
+  \item \gui{Opciones avanzadas} muestra la \key{DACL} completa: la lista de entradas (ACE) de quién puede hacer
+        qué sobre el objeto.
+\end{enumerate}
+\begin{idea}[Volveremos aquí]
+Un permiso mal dado (\cmd{GenericAll}, \cmd{WriteDacl}, \cmd{ForceChangePassword}\ldots) sobre un usuario o un
+grupo es una ruta de escalada. Es lo que dibuja BloodHound.
+\end{idea}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{acl-avanzadas}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{acl-permisos}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{acl-dacl}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Directivas de grupo (GPO)}
+
+\begin{frame}{Gestión de las GPO}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.35\textwidth}
+\scriptsize
+\ruta{Herramientas \ra Administración de directivas de grupo}.
+\begin{itemize}
+  \scriptsize
+  \item De serie hay dos GPO: \cmd{Default Domain Policy} (contraseñas, Kerberos) y \cmd{Default Domain
+        Controllers Policy}.
+  \item Para aplicar una GPO a un grupo de objetos, primero hay que tenerlos en una \key{OU}.
+  \item Crear: clic derecho en la OU \ra \gui{Crear un GPO en este dominio y vincularlo aquí}.
+  \item La GPO aparece dentro de la OU a la que está vinculada y en \gui{Objetos de directiva de grupo}.
+\end{itemize}
+\end{column}
+\begin{column}{0.635\textwidth}
+\centering
+\shot[width=\linewidth,height=0.40\textheight]{gpo-menu}
+
+\smallskip
+\shot[width=0.495\linewidth,height=0.40\textheight]{gpo-arbol}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{gpo-nueva}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cómo se aplica una GPO}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\scriptsize
+Para editarla: clic derecho \ra \gui{Editar}. Cada GPO tiene dos mitades:
+\begin{itemize}
+  \item \key{Configuración del equipo}: se aplica al arrancar el equipo.
+  \item \key{Configuración de usuario}: se aplica al iniciar sesión.
+\end{itemize}
+Siempre sobre los objetos de la OU vinculada. Y dos tipos de ajustes:
+\begin{itemize}
+  \item \key{Directivas}: se aplican siempre; el usuario no las puede cambiar. Los equipos comprueban si hay
+        cambios cada \key{90 minutos} (con un desfase aleatorio de hasta 30).
+  \item \key{Preferencias}: más laxas; el usuario puede modificarlas (por ejemplo, el escritorio).
+\end{itemize}
+\begin{block}{Orden de aplicación: LSDOU}
+\scriptsize
+\key{L}ocal \ra \key{S}itio \ra \key{D}ominio \ra \key{OU} (de la más externa a la más interna). Si dos chocan,
+gana la última.
+\end{block}
+\end{column}
+\begin{column}{0.505\textwidth}
+\centering
+\shot[width=\linewidth,height=0.81\textheight]{gpo-editor}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ejemplo: un script al iniciar sesión}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+Una GPO de \key{usuario} que ejecuta un script cada vez que alguien de la OU inicia sesión:
+\begin{enumerate}
+  \scriptsize
+  \item Crea \cmd{script.bat} con una sola línea: \cmd{calc.exe}.
+  \item \ruta{Configuración de usuario \ra Directivas \ra Configuración de Windows \ra Scripts (inicio o cierre
+        de sesión) \ra Iniciar sesión}.
+  \item \gui{Mostrar archivos}: cópialo en esa carpeta (está dentro de SYSVOL).
+  \item \gui{Agregar} \ra \cmd{script.bat}.
+\end{enumerate}
+\begin{aviso}[Desde el punto de vista del atacante]
+Quien pueda \key{escribir} en una GPO o en su carpeta de SYSVOL ejecuta código en todos los equipos o usuarios
+de la OU.
+\end{aviso}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{gpo-script-inicio}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{gpo-script-agregar}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{gpo-script-carpeta}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Recursos compartidos, NETLOGON y SYSVOL}
+
+\begin{frame}{Crear una carpeta compartida}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\begin{enumerate}
+  \item Administrador del servidor \ra \ruta{Servicios de archivos y de almacenamiento \ra Recursos
+        compartidos}.
+  \item \ruta{Tareas \ra Nuevo recurso compartido \ra Recurso compartido SMB: rápido}.
+  \item Nombre: \cmd{departamental}.
+\end{enumerate}
+Se accede:
+\begin{itemize}
+  \scriptsize
+  \item localmente desde el DC;
+  \item desde WS01 con \cmd{\textbackslash\textbackslash DC01\textbackslash departamental}.
+\end{itemize}
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{share-menu}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{share-nuevo}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{share-nombre}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Mapear la unidad con una GPO; NETLOGON y SYSVOL}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.39\textwidth}
+\scriptsize
+Para que la carpeta aparezca sola como unidad \cmd{T:} a todos los usuarios, una GPO de la OU con este
+script de inicio de sesión:
+\begin{ws}
+net use t: \\10.0.2.5\departamental
+\end{ws}
+Entre los recursos compartidos del DC aparecen dos más:
+\begin{itemize}
+  \scriptsize
+  \item \cmd{NETLOGON}: scripts de inicio de sesión.
+  \item \cmd{SYSVOL}: las GPO (\cmd{Policies}) y sus scripts.
+\end{itemize}
+\begin{aviso}[Cualquier usuario puede leer SYSVOL]
+Ahí se han encontrado contraseñas en scripts y en las antiguas preferencias de GPO (\cmd{cpassword}). Es lo
+primero que se revisa al enumerar.
+\end{aviso}
+\end{column}
+\begin{column}{0.595\textwidth}
+\centering
+\shot[width=\linewidth,height=0.40\textheight]{sysvol-policies}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{sysvol-scripts}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ejercicio --- administra tu dominio: tareas}
+\demo
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+Desde el punto de vista de un administrador de sistemas, en \cmd{corp.local}:
+\begin{enumerate}
+  \item Crea \key{usuarios nuevos} en el dominio.
+  \item Crea un \key{grupo} que incluya a todos los usuarios del dominio.
+  \item Crea el departamento \cmd{Profesores} como \key{OU} y mueve a ella algunos usuarios.
+  \item Aplica a esa OU una \key{GPO} que lance la calculadora cada vez que un usuario inicie sesión.
+  \item Crea una \key{carpeta compartida} en el DC y haz que se mapee sola como unidad \cmd{T:}.
+\end{enumerate}
+Comprueba al final, en WS01 y con la sesión de un profesor, que se abre la calculadora y aparece la unidad
+\cmd{T:}.
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{preguntas}[Cómo funciona]
+\begin{itemize}
+  \item Un usuario que \key{no} está en la OU no recibe la GPO: ni tapiz ni script.
+  \item El \cmd{script.bat} está en \cmd{SYSVOL} del DC (\cmd{\textbackslash\textbackslash corp.local\textbackslash SYSVOL}) y lo
+        puede \key{leer cualquier usuario del dominio}: nunca pongas contraseñas en él.
+  \item Vinculada al dominio, la GPO se aplicaría a \key{todos} los usuarios, también a los administradores.
+\end{itemize}
+\end{preguntas}
+\begin{block}{Si no se aplica}
+\scriptsize
+En WS01, \cmd{gpupdate /force} y cerrar sesión; \cmd{gpresult /r} muestra qué GPO se han aplicado.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Instalar software con una GPO}
+
+\portada{ej-software}{Ejercicio --- instala una aplicación con una GPO}
+{Desplegar una aplicación en todos los equipos o usuarios de una OU sin tocarlos uno a uno: la forma en que un
+administrador instala software en cientos de puestos.}
+{Un recurso compartido \cmd{software} en DC01, el instalador \cmd{.msi} de Firefox y una GPO con
+\gui{Instalación de software}.}
+{Una carpeta compartida \cmd{software} con el \cmd{.msi} y una GPO vinculada a la OU \cmd{Profesores}.}
+
+% Vídeo de referencia del pptx original: https://www.youtube.com/watch?v=tDpGM8SQYP4
+\begin{frame}{Instalación de software (1/2): el paquete compartido}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{1}{Una GPO para la OU}
+En este ejemplo, la GPO \cmd{software}, vinculada a la OU de \cmd{Profesores}.
+\paso{2}{Un recurso compartido}
+Nuevo recurso compartido SMB llamado \cmd{software}. Los equipos tienen que poder leerlo: la instalación la
+hace la cuenta del equipo, no el usuario.
+\paso{3}{El instalador}
+Copia en la carpeta el instalador en formato \key{\cmd{.msi}}. Vale cualquier aplicación mientras sea
+\cmd{.msi}; los \cmd{.exe} no se pueden desplegar así.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{sw-gpo}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{sw-share}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{sw-msi}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Instalación de software (2/2): el paquete en la GPO}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}
+\scriptsize
+\paso{4}{Paquete nuevo}
+En la GPO: \ruta{Configuración de software \ra Instalación de software \ra Nuevo \ra Paquete}. Elige el
+\cmd{.msi} \key{por su ruta de red} (\cmd{\textbackslash\textbackslash DC01\textbackslash software\textbackslash
+\ldots}), nunca por la ruta local.
+\paso{5}{Opciones}
+\gui{Asignado}; en \gui{Implementación}, instalar al iniciar sesión.
+\paso{6}{Comprobar}
+Inicia sesión con un usuario de \cmd{Profesores}. Si no se ha instalado: \cmd{gpupdate /force}, reiniciar y
+volver a entrar.
+\end{column}
+\begin{column}{0.655\textwidth}
+\centering
+\shot[width=0.495\linewidth,height=0.40\textheight]{sw-paquete}\hfill\shot[width=0.495\linewidth,height=0.40\textheight]{sw-asignado}
+
+\smallskip
+\shot[width=\linewidth,height=0.40\textheight]{sw-resultado}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Más directivas útiles}
+
+\portada{ej-gpo}{Ejercicio --- automatiza con GPO}
+{Usar las GPO para lo que más se usan en una empresa: restringir y automatizar. Diseña y aplica al menos dos directivas
+propias, una de equipo y otra de usuario, y comprueba que solo afectan a la OU vinculada.}
+{El editor de directivas de grupo en DC01; \cmd{gpupdate /force} y \cmd{gpresult /r} en WS01 y WS02.}
+{OUs \cmd{Estaciones} (con WS01 y WS02) y \cmd{Personal}, y las GPO que crees. Restaura la instantánea \cmd{AD-base} al
+terminar si no quieres arrastrarlas a los temas siguientes.}
+
+\begin{frame}{Otras opciones de una GPO}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.325\textwidth}
+\begin{block}{Tipos de archivo}
+\scriptsize
+Qué tipos de archivo se consideran ejecutables (restricción de software). Por defecto solo impide que
+obtengan privilegios de administrador.
+\end{block}
+\centering
+\shot[width=\linewidth,height=0.56\textheight]{gpo-tipos-archivo}
+\end{column}
+\begin{column}{0.33\textwidth}
+\begin{block}{Fondo de escritorio}
+\scriptsize
+\gui{Habilitar Active Desktop} y \gui{Tapiz del escritorio}, con una ruta compartida accesible a todos:
+\cmd{\textbackslash\textbackslash DC01\textbackslash Compartidos\textbackslash Fondo.jpg}.
+\end{block}
+\centering
+\shot[width=\linewidth,height=0.44\textheight]{gpo-active-desktop}
+
+\shot[width=\linewidth,height=0.08\textheight]{gpo-tapiz}
+\end{column}
+\begin{column}{0.3\textwidth}
+\begin{block}{Barra de tareas}
+\scriptsize
+Prohibir que los usuarios del grupo \cmd{Profesores} anclen programas a la barra de tareas.
+\end{block}
+\centering
+\shot[width=\linewidth,height=0.56\textheight]{gpo-barra-tareas}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dos GPO de ejemplo: una de equipo y otra de usuario}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{block}{De equipo: quitar el apagado}
+\scriptsize
+Vinculada a la OU de WS01 y WS02. \ruta{Configuración del equipo \ra Directivas \ra Plantillas administrativas \ra
+Menú Inicio y barra de tareas \ra Quitar y evitar el acceso a los comandos Apagar, Reiniciar, Suspender e
+Hibernar}: \gui{Habilitada}.
+\end{block}
+\centering
+\shot[width=0.49\linewidth]{ar-gpo-apagar}\hfill
+\shot[width=0.49\linewidth]{ar-gpo-apagar-ws}
+
+\raggedright\scriptsize En la estación: «En este momento no hay disponibles opciones de inicio/apagado».
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{De usuario: sin Panel de control}
+\scriptsize
+Vinculada a la OU de los usuarios. \ruta{Configuración de usuario \ra Directivas \ra Plantillas administrativas \ra
+Panel de control \ra Prohibir el acceso a Configuración de PC y a Panel de control}: \gui{Habilitada}.
+\end{block}
+\centering
+\shot[width=0.49\linewidth]{ar-gpo-panel}\hfill
+\shot[width=0.49\linewidth]{ar-gpo-panel-ws}
+
+\raggedright\scriptsize Al abrirlos: «Esta operación ha sido cancelada debido a las restricciones\ldots».
+\end{column}
+\end{columns}
+\smallskip
+\scriptsize Se aplican con \cmd{gpupdate /force} (o al reiniciar o volver a iniciar sesión). Un usuario que no está en la
+OU (\cmd{alejandro3} en ese laboratorio) sigue pudiendo abrir el Panel de control: la GPO solo afecta a su OU.
+\par {\scriptsize\color{gray} Capturas del laboratorio de un alumno (Hito 3, curso 2025/26): sus usuarios son \cmd{alejandro1}, \cmd{alejandro2}\ldots; en el tuyo, \cmd{<tu\_nombre>1}, \cmd{<tu\_nombre>2}.}
+\end{frame}
+
+\begin{frame}{Otra GPO de equipo: aviso legal antes de iniciar sesión}
+\footnotesize
+\ruta{Configuración del equipo \ra Directivas \ra Configuración de Windows \ra Configuración de seguridad \ra
+Directivas locales \ra Opciones de seguridad}, dos directivas (\emph{Interactive logon: Message title / text for
+users attempting to log on}):
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\centering
+\shot[width=\linewidth]{am-gpo-aviso-titulo}
+
+\raggedright\scriptsize \gui{Inicio de sesión interactivo: título del mensaje para los usuarios que intentan
+iniciar una sesión}: \cmd{AVISO LEGAL}.
+\end{column}
+\begin{column}{0.32\textwidth}
+\centering
+\shot[width=\linewidth]{am-gpo-aviso-texto}
+
+\raggedright\scriptsize \gui{\ldots{} texto del mensaje\ldots}: \cmd{Solo personal autorizado.}
+\end{column}
+\begin{column}{0.32\textwidth}
+\centering
+\shot[width=\linewidth]{am-gpo-aviso-ws}
+
+\raggedright\scriptsize En WS01 y WS02, antes de la pantalla de inicio de sesión: hay que pulsar
+\gui{Aceptar}.
+\end{column}
+\end{columns}
+\smallskip
+\scriptsize Es una GPO de equipo: afecta a cualquier usuario que inicie sesión en esas estaciones. Tiene valor legal:
+deja constancia de que el acceso no autorizado está prohibido.
+\par {\scriptsize\color{gray} Capturas del laboratorio de un alumno (Hito 3, curso 2025/26): sus usuarios son \cmd{alex1}, \cmd{alex2}\ldots; en el tuyo, \cmd{<tu\_nombre>1}, \cmd{<tu\_nombre>2}.}
+\end{frame}
+
+\begin{frame}{Comprobar que una GPO se aplica: \texttt{gpresult /r}}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.3\textwidth}
+\centering
+\shot[width=\linewidth]{cn-ou-usuarios}
+
+\raggedright\scriptsize Dos OU propias: \cmd{Estaciones de Trabajo} (WS01, WS02) y \cmd{Usuarios del dominio}
+(\cmd{carmen1}, \cmd{carmen2}). Cada GPO se vincula a la suya.
+\end{column}
+\begin{column}{0.66\textwidth}
+\centering
+\shot[height=0.36\textheight]{cn-gpresult-1}
+
+\shot[width=0.75\linewidth]{cn-gpresult-2}
+
+\raggedright\scriptsize En WS01, como \cmd{carmen1} (arriba) y \cmd{carmen2} (abajo): en \key{Configuración de
+usuario}, el DN del usuario (\cmd{OU=Usuarios del dominio}), qué DC sirvió las directivas, cuándo se aplicaron
+y la lista de \gui{Objetos de directiva de grupo aplicados}: \cmd{bloqueousuario}. Si la GPO no sale ahí, revisa
+la OU del usuario y lanza \cmd{gpupdate /force}. Con \cmd{gpresult /r /scope computer}, las de equipo.
+\end{column}
+\end{columns}
+\smallskip
+{\scriptsize\color{gray} Capturas del laboratorio de una alumna (Hito 3, curso 2025/26): sus usuarios son \cmd{carmen1}, \cmd{carmen2}\ldots{} y su red, \cmd{10.10.2.0/24}; en el tuyo, \cmd{<tu\_nombre>1}, \cmd{<tu\_nombre>2} y \cmd{10.0.2.0/24}.}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{GPO de seguridad habituales}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} X@{}}
+\toprule
+\textbf{Objetivo} & \textbf{Dónde (y valor)} \\
+\midrule
+Cerrar sesión por inactividad & \ruta{Equipo \ra Directivas \ra Configuración de Windows \ra Configuración de seguridad \ra Directivas
+locales \ra Opciones de seguridad} \ra \gui{Inicio de sesión interactivo: límite de inactividad del equipo} = 300 s \\
+Bloquear el Panel de control & \ruta{Usuario \ra Directivas \ra Plantillas administrativas \ra Panel de control} \ra
+\gui{Prohibir el acceso a Configuración de PC y a Panel de control} = Habilitada \\
+Reforzar las contraseñas & \ruta{Equipo \ra \ldots{} \ra Directivas de cuenta \ra Directiva de contraseñas}: longitud mínima 12,
+complejidad habilitada, historial de 24 \\
+\bottomrule
+\end{tabularx}
+% REVISAR NOMBRES: "Interactive logon: Machine inactivity limit";
+% "Prohibit access to Control Panel and PC settings"; "Account Policies > Password Policy".
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{ws}
+gpupdate /force
+gpresult /r
+\end{ws}
+\scriptsize \cmd{gpupdate /force} aplica las GPO sin esperar los 90 minutos; \cmd{gpresult /r} muestra cuáles
+se han aplicado al equipo y al usuario.
+\begin{idea}[La contraseña del dominio, en la Default Domain Policy]
+La directiva de contraseñas que vale para las cuentas del dominio es la vinculada al \key{dominio}. En una OU
+solo afecta a las cuentas locales de sus equipos.
+\end{idea}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ámbito de una GPO: solo dentro de su OU}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+Una GPO afecta \key{solo a los objetos que están dentro de la OU vinculada}. Un objeto fuera de ella no se ve
+afectado, aunque sea del mismo dominio.
+
+\medskip
+Buena práctica: crear las OUs antes de vincular GPO.
+\begin{itemize}
+  \scriptsize
+  \item OU \cmd{Estaciones}, con WS01 y WS02: GPO de \key{equipo}.
+  \item OU \cmd{Personal}, con los usuarios del dominio: GPO de \key{usuario}.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Herencia, bloqueo y «Exigido»}
+\scriptsize
+\begin{itemize}
+  \item Una OU \key{hereda} las GPO de las OU que la contienen y del dominio.
+  \item \gui{Bloquear herencia} en una OU corta las de arriba\ldots
+  \item \ldots salvo las marcadas como \gui{Exigido} (\emph{Enforced}) en su vínculo, que se aplican siempre y
+        ganan en caso de conflicto.
+\end{itemize}
+\end{block}
+\begin{block}{Filtrado de seguridad}
+\scriptsize
+Por defecto una GPO se aplica a \cmd{Usuarios autentificados}. En \gui{Filtrado de seguridad} se puede
+limitar a un grupo: la GPO solo afecta a los miembros de ese grupo que estén en la OU.
+\end{block}
+% REVISAR NOMBRES: «Bloquear herencia» (Block Inheritance), «Exigido» (Enforced), «Filtrado de seguridad» (Security Filtering), «Usuarios autentificados» (Authenticated Users).
+\end{column}
+\end{columns}
+\begin{block}{Comprueba}
+\scriptsize
+Con \cmd{gpresult /r} en WS01, que tus GPO se aplican; e inicia sesión con un usuario de fuera de la OU para ver
+que a él no le afectan.
+\end{block}
+\end{frame}
+
+\subsection{Para afianzar: Active Directory Basics}
+
+% Write-up de referencia del pptx original:
+% https://www.linkedin.com/posts/sneckey0day_activedirectorybasics-activity-7232110047571402752-RHfp/
+\portada{ej-thm-basics}{Ejercicio --- TryHackMe: Active Directory Basics}
+{Repasar con una máquina ya montada toda la teoría del tema y relacionar cada concepto con tu propio laboratorio.}
+{El navegador y la máquina de TryHackMe de la sala \cmd{winadbasics} (gratuita, nivel principiante).}
+{Ninguno en tu laboratorio. Necesitas una cuenta de TryHackMe.}
+
+\begin{frame}{Ejercicio --- TryHackMe: Active Directory Basics}
+\demo
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Sala \href{https://tryhackme.com/room/winadbasics}{\textbf{tryhackme.com/room/winadbasics}}. Refuerza:
+\begin{itemize}
+  \item qué es Active Directory y el dominio;
+  \item usuarios, equipos y grupos de seguridad;
+  \item unidades organizativas y delegación;
+  \item árboles, bosques y confianzas;
+  \item roles del DC y autenticación (NTLM y Kerberos).
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Mientras la haces}
+\scriptsize
+En cada tarea, piensa dónde está ese concepto en el laboratorio \cmd{corp.local} que has montado.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+\section{Tipos de auditoría}
+% ======================================================================
+
+\begin{frame}{Auditoría externa e interna}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Auditoría externa}
+\scriptsize
+Sin acceso físico ni lógico a la red de la organización: se ataca lo que está expuesto a Internet.
+\end{block}
+\begin{block}{Auditoría interna}
+\scriptsize
+Con acceso \key{lógico} (una VPN) o \key{físico} (un equipo en las instalaciones del cliente) a la red interna.
+Es la que pone a prueba el AD:
+\begin{itemize}
+  \item \key{Sin credenciales} del dominio.
+  \item \key{Con credenciales} del dominio:
+  \begin{itemize}
+    \scriptsize
+    \item de un usuario sin privilegios: \key{el caso más común} (simula un empleado o un equipo
+          comprometido);
+    \item de un usuario privilegiado: tiene poco sentido como prueba de intrusión (sí como revisión de
+          configuración).
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uznavy, rounded corners=2pt, fill=uzlav!35, align=center, font=\scriptsize, minimum width=2.2cm, minimum height=0.7cm},
+  h/.style={b, fill=uznavy, text=white, font=\scriptsize\bfseries},
+  >=Stealth]
+  \node[b] (e) at (-1.3,0) {Externa};
+  \node[b] (i) at (1.3,0) {Interna};
+  \node[b] (s) at (-0.3,-1.3) {Sin credenciales};
+  \node[b] (c) at (2.6,-1.3) {Con credenciales};
+  \node[h] (u) at (1.2,-2.7) {Usuario sin\\privilegios};
+  \node[b] (p) at (3.6,-2.7) {Usuario\\privilegiado};
+  \draw[->,thick,uznavy] (i) -- (s); \draw[->,thick,uznavy] (i) -- (c);
+  \draw[->,thick,uznavy] (c) -- (u); \draw[->,thick,uznavy] (c) -- (p);
+  \draw[->,thick,dashed,uzlink] (s) |- (u) node[pos=0.25,left,font=\tiny,text=uzlink,align=right]{primera\\credencial\\(4.2, 4.3)};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dos enfoques: pentest y auditoría interna}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{block}{Enfoque pentest}
+\scriptsize
+Se compromete primero una máquina o un usuario:
+\begin{itemize}
+  \item credenciales por defecto;
+  \item ingeniería social (\emph{phishing}\ldots);
+  \item servicios expuestos vulnerables.
+\end{itemize}
+\end{block}
+\begin{block}{Enfoque auditoría interna}
+\scriptsize
+Se parte de las credenciales de un usuario del dominio \key{sin privilegios} y se intenta escalar, en la
+máquina y en el dominio.
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/auditoria-ciclo.jpg}
+
+\scriptsize En los dos casos, una vez dentro el ciclo se repite: escalar privilegios, moverse lateralmente y
+volver a enumerar.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+\section{Información relevante para recopilar}
+% ======================================================================
+
+\begin{frame}{Qué buscamos en un dominio}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.44\textwidth}
+\begin{enumerate}
+  \item Usuarios y cuentas \key{locales}.
+  \item Grupos locales.
+  \item Usuarios y cuentas \key{del dominio}.
+  \item Equipos del dominio.
+  \item Grupos del dominio.
+  \item Unidades organizativas.
+  \item GPO.
+  \item ACL.
+  \item Relaciones de confianza entre dominios y bosques.
+  \item Atributos de los objetos de AD.
+\end{enumerate}
+\end{column}
+\begin{column}{0.52\textwidth}
+\begin{idea}[Es el guion del Tema 4.2]
+Cada punto de la lista tiene su técnica y su herramienta: lo local con las herramientas del propio Windows,
+y lo del dominio por LDAP, RPC y SMB con NetExec, ldeep, bloodyAD y BloodHound.
+\end{idea}
+\begin{block}{Dos fuentes de información}
+\scriptsize
+\begin{itemize}
+  \item \key{Local}: la SAM de cada equipo.
+  \item \key{Remota}: la base de datos de AD, consultable por LDAP desde cualquier equipo del dominio.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Información local y remota}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Local: la SAM}
+\scriptsize
+\begin{itemize}
+  \item \key{SAM} (\emph{Security Account Manager}): base de datos de Windows con los usuarios, grupos y
+        contraseñas \key{locales} del equipo.
+  \item La consulta la \key{LSA} (\emph{Local Security Authority}) para autenticar los accesos locales.
+  \item Las contraseñas se guardan como hashes en el registro (\cmd{HKLM\textbackslash SAM}); el fichero es
+        \cmd{\%SystemRoot\%\textbackslash System32\textbackslash config\textbackslash SAM}.
+  \item Se puede enumerar en local y en remoto. Desde Windows 10 1607 y Server 2016, en remoto
+        \key{solo un administrador}; antes, cualquier usuario del dominio.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Remota: LDAP}
+\scriptsize
+\begin{itemize}
+  \item Casi nunca hacen falta permisos de administrador.
+  \item Por LDAP, \key{cualquier usuario del dominio} puede consultar la base de datos de AD.
+  \item Muchas herramientas no hacen otra cosa que consultas LDAP.
+  \item Las modificaciones y algunas consultas sí exigen privilegios.
+  \item No se puede desactivar: es como funciona AD
+        (\href{https://social.technet.microsoft.com/Forums/windowsserver/en-US/cf79c2f2-4467-45cb-8041-abc6abb56b33/how-do-you-prevent-ldap-enumeration?forum=winserverDS}{foro de Microsoft}).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Volcado de credenciales}
+\footnotesize
+Cuando ya se controla un equipo (o el DC), lo siguiente es sacar sus credenciales.
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{block}{Mimikatz (con privilegios en la víctima)}
+\scriptsize
+\begin{itemize}
+  \item \cmd{sekurlsa::logonpasswords}: hashes NT y tickets en memoria (LSASS).
+  \item \cmd{lsadump::sam}: hashes de la SAM local.
+  \item \cmd{lsadump::dcsync /domain:corp.local /all}: replica la base de datos del dominio sin entrar en el
+        DC.
+\end{itemize}
+\end{block}
+\begin{block}{Pass-the-Hash}
+\scriptsize
+Autenticarse con el hash, sin conocer la contraseña: una shell remota como administrador.
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{kali}
+impacket-secretsdump \
+  'corp.local/Administrador:Passw0rd'@10.0.2.5
+\end{kali}
+\scriptsize Vuelca los hashes de \key{todos} los usuarios del dominio en el formato
+\cmd{usuario:RID:LM:NT:::}.
+\begin{kali}
+impacket-psexec -hashes :<hashNT> \
+  'corp.local/Administrador'@10.0.2.5
+evil-winrm -i 10.0.2.5 -u Administrador -H <hashNT>
+\end{kali}
+\end{column}
+\end{columns}
+\scriptsize Se verá en detalle en los temas 4.3 y 4.5.
+\end{frame}
+
+\begin{frame}{ACL y ACE en Active Directory}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.44\textwidth}
+Las ACL definen qué usuarios y grupos pueden hacer qué sobre cada objeto del directorio.
+\begin{itemize}
+  \scriptsize
+  \item \key{ACL}: la lista de permisos de un objeto.
+  \item \key{ACE}: cada entrada: quién y qué permiso.
+  \item \key{DACL}: accesos permitidos o denegados.
+  \item \key{SACL}: qué accesos se auditan.
+\end{itemize}
+\scriptsize Herramientas de análisis: BloodHound, PowerView (\cmd{Get-ObjectAcl},
+\cmd{Find-InterestingDomainAcl}), bloodyAD.
+\end{column}
+\begin{column}{0.53\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Permiso} & \textbf{Qué permite (y para qué lo usa el atacante)} \\
+\midrule
+\cmd{GenericAll} & Control total sobre el objeto \\
+\cmd{WriteDacl} & Cambiar los permisos: darse a sí mismo control total \\
+\cmd{WriteOwner} & Hacerse propietario (y luego cambiar la DACL) \\
+\cmd{ForceChangePassword} & Cambiar la contraseña sin conocer la actual \\
+\cmd{GenericWrite} & Cambiar atributos; p. ej., añadir un SPN para un Kerberoasting dirigido \\
+\bottomrule
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Configuraciones vulnerables habituales}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Abuso de ACL}
+\scriptsize
+Un usuario con \cmd{GenericAll} sobre un grupo puede añadirse a sí mismo, por ejemplo a \cmd{Admins. del dominio}.
+Se detecta con BloodHound o con \cmd{Find-InterestingDomainAcl}.
+\end{block}
+\begin{block}{Delegación sin restricciones}
+\scriptsize
+Un equipo con \gui{Confiar en este equipo para la delegación} guarda el TGT de cualquiera que se autentique
+contra él.
+\end{block}
+\begin{dc}
+Get-ADComputer -Filter {TrustedForDelegation -eq $True}
+\end{dc}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{DCSync}
+\scriptsize
+Una cuenta con los permisos \emph{Replicating Directory Changes} puede pedir los hashes de todos como si fuera
+un DC: \cmd{lsadump::dcsync} o \cmd{secretsdump}.
+\end{block}
+\begin{block}{Golden Ticket}
+\scriptsize
+Con el hash de \cmd{krbtgt} se fabrican TGT para cualquier usuario, válidos durante años: persistencia total.
+\end{block}
+\begin{block}{El laboratorio, de momento, está limpio}
+\scriptsize
+\cmd{corp.local} no tiene ninguno de estos fallos. Los iremos añadiendo, uno a uno y con instrucciones para
+revertirlos, en los temas siguientes.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Recurso: certificación en administración de AD DS}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\key{Microsoft Applied Skills --- Administer Active Directory Domain Services}
+
+\smallskip
+\scriptsize
+learn.microsoft.com · nivel intermedio · gratuita · evaluación en un laboratorio interactivo (no es un test).
+
+\smallskip
+Credencial oficial de Microsoft que valida el lado \key{administrativo y defensivo} de todo este tema:
+\begin{itemize}
+  \item implementar y mantener controladores de dominio;
+  \item configurar la topología (sitios, replicación);
+  \item crear y administrar usuarios, grupos y OUs;
+  \item crear y configurar GPO;
+  \item administrar la seguridad de AD DS.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{idea}[Por qué te interesa]
+Entender cómo se administra y se defiende AD te hace mejor atacante, y al revés.
+\end{idea}
+\scriptsize
+\href{https://learn.microsoft.com/es-es/credentials/applied-skills/administer-active-directory-domain-services/}{Página de la credencial}
+· guía de estudio: \href{https://aka.ms/APL1008-StudyGuide}{aka.ms/APL1008-StudyGuide}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+\section{Bibliografía}
+% ======================================================================
+
+\begin{frame}{Bibliografía}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{block}{Conceptos de Active Directory}
+\scriptsize
+\begin{itemize}
+  \item The Hacker Way --- Pentesting en AD, conceptos básicos:
+        \href{https://thehackerway.com/2021/10/07/pentesting-en-active-directory-parte-1-conceptos-basicos/}{parte 1} y
+        \href{https://thehackerway.com/2021/10/11/pentesting-en-active-directory-parte-2-conceptos-basicos/}{parte 2}.
+  \item Eloy Pérez --- \href{https://eloypgz.org/posts/attacking_ad/}{Attacking Active Directory}.
+  \item deephacking.tech --- \href{https://deephacking.tech/}{Directorio y esquema de Active Directory}.
+  \item Microsoft Learn --- \href{https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/active-directory-functional-levels}{Niveles funcionales de AD DS}
+        y \href{https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/manage/understand-security-groups}{grupos de seguridad}.
+  \item TryHackMe --- \href{https://tryhackme.com/room/winadbasics}{Active Directory Basics}.
+\end{itemize}
+\end{block}
+\begin{block}{Montar el laboratorio}
+\scriptsize
+\begin{itemize}
+  \item The Hacker Way --- Laboratorio de AD con Windows Server 2022 (partes 1 y 2).
+  \item Spookysec, Vartai Security, SEC Consult, ADSecurity, Hacking Articles, guglia001 y n4xh4ck5: enlaces en
+        «Referencias para montar tu propio AD».
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Entornos vulnerables y práctica}
+\scriptsize
+\begin{itemize}
+  \item Orange Cyberdefense --- \href{https://github.com/Orange-Cyberdefense/GOAD}{GOAD}.
+  \item safebuffer --- \href{https://github.com/safebuffer/vulnerable-AD}{vulnerable-AD};
+        WaterExecution --- \href{https://github.com/WaterExecution/vulnerable-AD-plus}{vulnerable-AD-plus}.
+  \item davidprowe --- \href{https://github.com/davidprowe/BadBlood}{BadBlood}.
+  \item s4vitar --- \href{https://github.com/s4vitar/AD-AutomationLab}{AD-AutomationLab}.
+  \item cfalta --- \href{https://github.com/cfalta/adsec}{AD Security 101}.
+  \item \href{https://htbmachines.github.io}{htbmachines.github.io} y \href{https://vvblist.github.io}{vvblist.github.io}.
+\end{itemize}
+\end{block}
+\begin{block}{Microsoft}
+\scriptsize
+\begin{itemize}
+  \item \href{https://learn.microsoft.com/es-es/credentials/applied-skills/administer-active-directory-domain-services/}{Applied Skills --- Administer AD DS}.
+  \item \href{https://www.microsoft.com/es-es/evalcenter/download-windows-server-2022}{Evaluation Center: Windows Server 2022}.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
