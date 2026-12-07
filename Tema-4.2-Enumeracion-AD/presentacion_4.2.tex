@@ -397,7 +397,7 @@ sudo apt update && sudo apt full-upgrade -y
 sudo apt install -y netexec kerbrute enum4linux-ng \
   nbtscan fierce python3-impacket impacket-scripts \
   ldap-utils ldapdomaindump bloodyad ldeep \
-  bloodhound.py ntpsec-ntpdate smbmap pipx
+  bloodhound-ce-python ntpsec-ntpdate smbmap pipx
 pipx ensurepath
 pipx install git+https://github.com/garrettfoster13/pre2k
 # Tema 4.3 (casi todas vienen ya con Kali)
@@ -417,7 +417,7 @@ git clone https://github.com/Greenwolf/ntlm_theft \
   \item \key{enum4linux-ng}, \key{nbtscan}, \key{fierce}: enumeración sin credenciales.
   \item \key{impacket}: los protocolos de Windows en Python.
   \item \key{ldap-utils}, \key{ldapdomaindump}, \key{bloodyad}, \key{ldeep}: LDAP.
-  \item \key{bloodhound.py}: recolector para BloodHound.
+  \item \key{bloodhound-ce-python}: recolector para BloodHound CE.
   \item \key{ntpsec-ntpdate}: sincronizar la hora.
   \item \key{pre2k}: cuentas de equipo antiguas.
   \item Tema 4.3: \key{responder}, \key{certipy-ad}, \key{coercer}, \key{mitm6}, \key{Metasploit},
@@ -519,18 +519,6 @@ queda atrás.
 {\cmd{auditpol}, la consola de GPO, el Visor de eventos y \cmd{Get-WinEvent}.}
 {Directiva de auditoría avanzada en la Default Domain Controllers Policy. Se puede dejar activada todo el tema.}
 
-% REVISAR NOMBRES (idioma): no estoy seguro de la traducción exacta al español de estos
-% nombres. Entre paréntesis, el original en inglés para buscarlo.
-%  - Administración de directivas de grupo (Group Policy Management); Configuración de directiva
-%    de auditoría avanzada -> Directivas de auditoría (Advanced Audit Policy Configuration -> Audit Policies).
-%  - Inicio de sesión de cuenta (Account Logon): Auditar el servicio de autenticación Kerberos
-%    (Audit Kerberos Authentication Service), Auditar operaciones de vales de servicio Kerberos
-%    (Audit Kerberos Service Ticket Operations), Auditar validación de credenciales (Audit Credential Validation).
-%  - Inicio y cierre de sesión (Logon/Logoff): Auditar inicio de sesión (Audit Logon). Acceso a
-%    objetos (Object Access): Auditar recurso compartido de archivos (Audit File Share), Auditar
-%    recurso compartido de archivos detallado (Audit Detailed File Share).
-%  - «Correcto» y «Error» (Success / Failure).
-%  - Los números de evento están puestos de memoria: comprobarlos en el laboratorio.
 \begin{frame}[fragile]{Ejercicio --- auditoría del DC}
 \demo
 \footnotesize
@@ -826,9 +814,6 @@ permitirla \key{solo a sus IP}.
 {\cmd{dig axfr}, \cmd{fierce}, \cmd{Set-DnsServerPrimaryZone}.}
 {Se permite la transferencia de la zona \cmd{corp.local} a cualquier servidor y al final se vuelve a cerrar.}
 
-% REVISAR NOMBRES (idioma): «Zonas de búsqueda directa» (Forward Lookup Zones); «Transferencias de
-% zona» (Zone Transfers); «Permitir transferencias de zona» (Allow zone transfers); «A cualquier
-% servidor» (To any server).
 \begin{frame}[fragile]{Ejercicio --- transferencia de zona (1/2)}
 \demo
 \footnotesize
@@ -1289,20 +1274,6 @@ Lo que cambia el resultado es \key{la configuración del DC}.
 {\cmd{rpcclient}, \cmd{enum4linux-ng}, \cmd{impacket-lookupsid}, \cmd{nxc smb}.}
 {Se abre el acceso anónimo en el DC (directivas de seguridad y grupo Pre-Windows 2000) y se revierte al acabar.}
 
-% REVISAR NOMBRES (idioma): no estoy seguro de la traducción exacta al español de estos nombres.
-%  - «Acceso compatible con versiones anteriores a Windows 2000» (Pre-Windows 2000 Compatible Access)
-%  - «INICIO DE SESIÓN ANÓNIMO» (ANONYMOUS LOGON) y «Todos» (Everyone)
-%  - Ruta: Configuración del equipo -> Directivas -> Configuración de Windows -> Configuración de
-%    seguridad -> Directivas locales -> Opciones de seguridad (Computer Configuration -> Policies ->
-%    Windows Settings -> Security Settings -> Local Policies -> Security Options)
-%  - «Acceso de red: permitir traducción SID/nombre anónima» (Network access: Allow anonymous SID/Name translation)
-%  - «No permitir enumeraciones anónimas de cuentas SAM» (Do not allow anonymous enumeration of SAM accounts)
-%  - «No permitir enumeraciones anónimas de cuentas y recursos compartidos SAM» (... SAM accounts and shares)
-%  - «Permitir la aplicación de los permisos Todos a los usuarios anónimos» (Let Everyone permissions apply to anonymous users)
-%  - «Restringir acceso anónimo a canalizaciones con nombre y recursos compartidos» (Restrict anonymous access to Named Pipes and Shares)
-%  - «Recursos compartidos accesibles anónimamente» (Shares that can be accessed anonymously)
-%  - Cuenta «Invitado» (Guest): si net user Invitado falla, prueba net user Guest.
-%  - New-SmbShare -ReadAccess Todos: si no reconoce «Todos», usa -ReadAccess "*S-1-1-0".
 \begin{frame}[fragile]{Ejercicio --- sesión nula (1/3)}
 \demo
 \footnotesize
@@ -1571,10 +1542,6 @@ Con \cmd{-v} muestra también los que no existen.
 \end{columns}
 \end{frame}
 
-% REVISAR NOMBRES (idioma): Visor de eventos -> «Registros de Windows» -> «Seguridad» (Event Viewer
-% -> Windows Logs -> Security). Auditoría «Auditar el servicio de autenticación Kerberos» (Audit
-% Kerberos Authentication Service). En los DC suele venir activada solo la de aciertos.
-% El código 0x6 y el comportamiento exacto de los eventos están puestos de memoria: comprobarlos.
 \begin{frame}[fragile]{Ejercicio --- Kerbrute (2/2)}
 \demo
 \footnotesize
@@ -1923,9 +1890,6 @@ cuentas inactivas y retirar NTLM y SMBv1 heredados.
 {\cmd{pre2k}, \cmd{nxc}, \cmd{impacket-changepasswd}.}
 {Se crean en el DC las cuentas de equipo \cmd{DEMO} y \cmd{LEGACY01}; \cmd{DEMO} se mantiene hasta el ejercicio de NetExec.}
 
-% REVISAR NOMBRES (idioma): «Asignar esta cuenta de equipo como un equipo anterior a Windows 2000»
-% (Assign this computer account as a pre-Windows 2000 computer). Contenedor «Computers»: en ADUC en
-% español suele seguir llamándose Computers.
 \begin{frame}[fragile]{Ejercicio --- Pre2K (1/3)}
 \demo
 \footnotesize
@@ -2175,17 +2139,6 @@ siquiera crackea: \key{retransmite} la autenticación a WS02 (SMB Relay, Tema 4.
 \end{columns}
 \end{frame}
 
-% REVISAR NOMBRES (idioma): no estoy seguro de la traducción exacta al español de estos nombres.
-%  - «Crear un GPO en este dominio y vincularlo aquí» (Create a GPO in this domain, and Link it here)
-%  - Ruta: Configuración del equipo -> Directivas -> Plantillas administrativas -> Red -> Cliente DNS
-%    (Computer Configuration -> Policies -> Administrative Templates -> Network -> DNS Client)
-%  - «Desactivar resolución de nombres de multidifusión» (Turn off multicast name resolution)
-%  - DHCP: «Opciones de ámbito» -> «Configurar opciones» -> pestaña «Avanzadas» (Scope Options ->
-%    Configure Options -> Advanced)
-%  - Clase de proveedor «Opciones de Microsoft Windows 2000» (Microsoft Windows 2000 Options)
-%  - 001 «Opción de deshabilitar NetBIOS de Microsoft» (Microsoft Disable Netbios Option), valor 0x2
-%  - Pestaña WINS: «Deshabilitar NetBIOS a través de TCP/IP» (Disable NetBIOS over TCP/IP)
-%  - ipconfig /all: «NetBIOS sobre TCP/IP: deshabilitado» (NetBIOS over Tcpip: Disabled)
 \begin{frame}[fragile]{Ejercicio --- LLMNR / NBT-NS (3/4): defensa}
 \demo
 \footnotesize
@@ -2246,9 +2199,6 @@ Restaura la instantánea AD-base: los ejercicios del Tema 4.3 necesitan LLMNR ac
 
 \subsection{WPAD}
 
-% REVISAR NOMBRES (idioma): «Detectar la configuración automáticamente» (Automatically detect
-% settings), en Configuración -> Red e Internet -> Proxy. Lista de bloqueo de consultas globales =
-% Global Query Block List.
 \begin{frame}[fragile]{WPAD: qué es y cómo funciona}
 \footnotesize
 \key{Web Proxy Auto-Discovery}: el mecanismo con el que Windows y los navegadores averiguan solos qué
@@ -2293,12 +2243,6 @@ No hace falta que el usuario se equivoque al escribir un nombre: basta con que e
 \end{columns}
 \end{frame}
 
-% REVISAR NOMBRES (idioma): «Detectar la configuración automáticamente» (Automatically detect settings).
-% No indico la directiva exacta de GPO para desactivar la detección automática del proxy: hay
-% varias según el navegador y la versión de Windows (por ejemplo, en Internet Explorer / Edge,
-% «Disable changing Automatic Configuration settings»). Revísala antes de ponerla a los alumnos.
-% Lo de MS16-077 y el comportamiento actual de Windows 10 con WPAD está explicado de memoria:
-% conviene comprobarlo.
 \begin{frame}[fragile]{WPAD: abuso con Responder y defensa}
 \footnotesize
 \begin{columns}[T,onlytextwidth]
@@ -2329,7 +2273,8 @@ funcionar.
 \end{aviso}
 \begin{defensa}
 \begin{itemize}
-  \item Desactivar por GPO la detección automática del proxy si no se usa.
+  \item Sin WPAD: por GPO (\gui{Preferencias \ra Registro}), \cmd{DisableWpad = 1} en la clave
+        \cmd{WinHttp} de \cmd{Internet Settings} (HKLM).
   \item Si hace falta proxy: publicar un \cmd{wpad} legítimo en el DNS (quitándolo de la lista de
         bloqueo con \cmd{dnscmd /config /globalqueryblocklist isatap}) o por la opción 252 del DHCP.
   \item Desactivar LLMNR y NBT-NS: corta el fallback.
@@ -2481,7 +2426,6 @@ suma al contador de bloqueo de la cuenta.
 {\cmd{nxc smb}, \cmd{nxc ldap}, \cmd{nxc winrm}, \cmd{--local-auth}, \cmd{--gen-relay-list}.}
 {Se abren SMB y WinRM en WS01 y WS02.}
 
-% REVISAR NOMBRES (idioma): «Usuarios de administración remota» (Remote Management Users).
 \begin{frame}[fragile]{Ejercicio --- NetExec (1/3)}
 \demo
 \footnotesize
@@ -2649,10 +2593,6 @@ y decide qué ataques serán posibles después.
 {\cmd{nxc smb}, \cmd{nmap smb2-security-mode}, \cmd{Get-SmbServerConfiguration}, GPO.}
 {GPO de firma SMB en las estaciones; se desvincula al acabar.}
 
-% REVISAR NOMBRES (idioma): Ruta de la GPO: Computer Configuration -> Policies -> Windows Settings
-% -> Security Settings -> Local Policies -> Security Options -> «Microsoft network server: Digitally
-% sign communications (always)». Lo de Windows 11 24H2 / Server 2025 exigiendo la firma por defecto
-% está puesto de memoria: comprobarlo si alguna estación es de esas versiones.
 \begin{frame}[fragile]{Ejercicio --- firma SMB}
 \demo
 \footnotesize
@@ -2696,11 +2636,6 @@ Desvincula la GPO y \cmd{gpupdate /force}: el SMB Relay del Tema 4.3 necesita la
 {\cmd{smbmap}, \cmd{nxc --shares}.}
 {Se crea en el DC la carpeta compartida \cmd{Datos} con \cmd{backup.ps1}; se borra al acabar.}
 
-% REVISAR NOMBRES (idioma): «Usuarios del dominio» (Domain Users). Auditoría: «Auditar recurso
-% compartido de archivos detallado» (Audit Detailed File Share) y «Auditar recurso compartido de
-% archivos» (Audit File Share). Opciones de smbmap (-r, --depth, -A, --download, --host-file) y el
-% nombre del fichero descargado (IP-recurso_fichero) puestos de memoria: comprobar con smbmap -h.
-% En backup.ps1, <pass2> debe ser la contraseña real de <tu_nombre>2.
 \begin{frame}[fragile]{Ejercicio --- smbmap (1/2)}
 \demo
 \footnotesize
@@ -2826,10 +2761,6 @@ Abre un intérprete con un comando por cada llamada RPC: \cmd{enumdomusers}, \cm
 {\cmd{rpcclient}, \cmd{impacket-samrdump}, \cmd{impacket-net}.}
 {Ninguno.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins). La restricción de las estaciones es
-% la directiva «Acceso de red: restringir los clientes con permiso para realizar llamadas remotas a
-% SAM» (Network access: Restrict clients allowed to make remote calls to SAM). Que Windows 10 1607+
-% la aplique por defecto a no administradores está puesto de memoria: comprobarlo en WS01.
 \begin{frame}[fragile]{Ejercicio --- enumeración por RPC (1/2)}
 \demo
 \footnotesize
@@ -2996,11 +2927,6 @@ Aquí solo \key{enumeramos}: qué hay, quién entra y qué podría hacer. La exp
 {\cmd{nmap}, \cmd{nxc mssql}, \cmd{impacket-mssqlclient}, \cmd{impacket-GetUserSPNs}.}
 {Se instala SQL Server Express en WS02 con la cuenta de servicio \cmd{svc\_sql}. \key{Se queda} para los Temas 4.3 y 4.5.}
 
-% REVISAR: los parámetros del instalador de SQL Server 2022 Express (SSEI /Action=Download,
-% /MediaType=Core, extracción con /x y setup.exe /Q ...) están puestos de memoria. Si fallan, usa el
-% instalador gráfico: Personalizada -> Motor de base de datos -> Modo mixto (contraseña de sa) ->
-% cuenta de servicio CORP\svc_sql -> añadir CORP\Administrador como administrador de SQL Server.
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins).
 \begin{frame}[fragile]{Ejercicio --- MSSQL (1/4): instalar SQL Server en WS02}
 \demo
 \footnotesize
@@ -3043,8 +2969,6 @@ Si el instalador desatendido falla, usa el gráfico con esas mismas opciones.
 \end{columns}
 \end{frame}
 
-% REVISAR NOMBRES (idioma): «Usuarios del dominio» (Domain Users). Si CREATE LOGIN falla con el
-% nombre en español, prueba con el SID o con [CORP\Domain Users].
 \begin{frame}[fragile]{Ejercicio --- MSSQL (2/4): red y logins}
 \demo
 \footnotesize
@@ -3330,9 +3254,6 @@ web pasa a ser \key{la puerta del dominio entero}:
 {\cmd{curl}, \cmd{whatweb}, \cmd{nmap} (\cmd{http-ntlm-info}, \cmd{http-methods}), \cmd{feroxbuster}, \cmd{shortscan}, Burp, \cmd{GetUserSPNs}.}
 {En WS02: IIS, la aplicación \cmd{/rrhh} (\href{https://github.com/joseluispplu/Seguridad-en-Redes/tree/main/Tema-4.2-Laboratorio-IIS}{\faGithub\ descárgala de GitHub}) y la carpeta WebDAV \cmd{/docs}. En el DC: \cmd{svc\_web}, el alias \cmd{intranet} y su SPN. \key{Se queda} para la explotación.}
 
-% REVISAR: los nombres de las características opcionales de Windows 10 (IIS-ASPNET45, IIS-WebDAV,
-% IIS-WindowsAuthentication...) y el cambio de identidad del grupo con Set-ItemProperty están puestos
-% de memoria: si alguno falla, Get-WindowsOptionalFeature -Online | ? FeatureName -like 'IIS*' los lista.
 \begin{frame}[fragile]{Ejercicio --- IIS y WebDAV (1/5): montar IIS}
 \demo
 \footnotesize
@@ -3373,9 +3294,6 @@ en esa web actuará en la red como \cmd{svc\_web}.
 \end{columns}
 \end{frame}
 
-% REVISAR: la sintaxis de appcmd para WebDAV (authoring en el sitio, authoringRules en la carpeta) y
-% la creación de nombres 8.3 en C: (fsutil 8dot3name query C:) están puestas de memoria.
-% REVISAR NOMBRES (idioma): «Usuarios del dominio» (Domain Users).
 \begin{frame}[fragile]{Ejercicio --- IIS y WebDAV (2/5): la web y WebDAV}
 \demo
 \footnotesize
@@ -3395,7 +3313,8 @@ fsutil 8dot3name query C:
 \end{win}
 \begin{aviso}[El fallo, a propósito]
 \cmd{perfil.aspx} solo comprueba el \cmd{Content-Type} que manda el navegador, y \cmd{uploads/} ejecuta
-ASP.NET. La carpeta \cmd{exportaciones\_nominas} tiene un nombre largo para descubrirla por 8.3.
+ASP.NET. La carpeta \cmd{exportaciones\_nominas} tiene un nombre largo para descubrirla por 8.3
+(si están deshabilitados: \cmd{fsutil 8dot3name set C: 0} y copia de nuevo \cmd{rrhh}).
 \end{aviso}
 \end{column}
 \begin{column}{0.47\textwidth}
@@ -3416,13 +3335,12 @@ icacls C:\inetpub\wwwroot\docs `
   -section:windowsAuthentication -enabled:true
 \end{win}
 \cmd{/docs} pide autenticación de Windows y deja \key{escribir} a cualquier usuario del dominio.
-\cmd{Source} permite subir también ficheros de código.
+\cmd{Source} permite subir también ficheros de código. Si \cmd{appcmd} falla: Administrador de IIS
+\ra \cmd{docs} \ra \gui{Reglas de creación de WebDAV} y \gui{Autenticación}.
 \end{column}
 \end{columns}
 \end{frame}
 
-% REVISAR: http-iis-short-name-brute puede no funcionar contra IIS 10; shortscan (bitquark) usa
-% técnicas más nuevas. Instalación: go install github.com/bitquark/shortscan/cmd/shortscan@latest
 \begin{frame}[fragile]{Ejercicio --- IIS y WebDAV (3/5): sin credenciales}
 \demo
 \footnotesize
@@ -3461,7 +3379,9 @@ nmap -p80 --script http-iis-short-name-brute \
   intranet.corp.local
 \end{kali}
 IIS revela si existe un nombre corto como \cmd{EXPORT\textasciitilde1}: así aparece
-\cmd{exportaciones\_nominas}, que ningún diccionario adivina.
+\cmd{exportaciones\_nominas}, que ningún diccionario adivina. El script de \cmd{nmap} es antiguo y puede
+no sacar nada contra IIS 10: manda \cmd{shortscan}
+(\cmd{go install github.com/bitquark/shortscan/cmd/shortscan@latest}).
 \end{column}
 \end{columns}
 \end{frame}
@@ -3592,10 +3512,6 @@ consultas LDAP y alertar de las masivas desde equipos que no son DC.
 {\cmd{bloodyAD get} (solo lectura).}
 {Ninguno.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins): si no lo encuentra, prueba con
-% el nombre en inglés o con el DN completo (CN=Admins. del dominio,CN=Users,DC=corp,DC=local).
-% Comprueba los nombres de las opciones con bloodyAD get children -h: según la versión, --otype
-% puede aceptar useronly, user, computer, group, ou, gpo...
 \begin{frame}[fragile]{Ejercicio --- bloodyAD (1/2)}
 \demo
 \footnotesize
@@ -3636,7 +3552,6 @@ por LDAP, aunque la \hyperlink{ej-axfr}{transferencia de zona} esté cerrada.
 \end{columns}
 \end{frame}
 
-% REVISAR: comprueba con bloodyAD get writable -h que --otype y --right aceptan esos valores en tu versión.
 \begin{frame}[fragile]{Ejercicio --- bloodyAD (2/2)}
 \demo
 \footnotesize
@@ -3725,9 +3640,6 @@ El modo \cmd{cache}: un volcado completo y, a partir de ahí, todas las consulta
 {\cmd{ldeep ldap}, \cmd{ldeep cache}.}
 {Ninguno (opcional: la delegación de WS01 del ejercicio de Impacket).}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins). Los nombres de los comandos de
-% ldeep (domain_policy, memberships, membersof, delegations...) pueden variar según la versión:
-% comprueba con ldeep ldap -h.
 \begin{frame}[fragile]{Ejercicio --- ldeep (1/2)}
 \demo
 \footnotesize
@@ -3768,9 +3680,6 @@ del \hyperlink{ej-impacket}{ejercicio de Impacket}.
 \end{columns}
 \end{frame}
 
-% REVISAR: Evento 1644: requiere activar el registro de diagnóstico «Field Engineering» del servicio
-% NTDS en el DC. Lo menciono de memoria: compruébalo antes de enseñarlo. El nombre exacto de los
-% ficheros que genera ldeep all (corp_users_all.lst, .json...) depende de la versión.
 \begin{frame}[fragile]{Ejercicio --- ldeep (2/2)}
 \demo
 \footnotesize
@@ -3817,7 +3726,7 @@ Un volcado completo genera muchas.
 \begin{column}{0.5\textwidth}
 Colección de clases en Python que implementa a bajo nivel los protocolos de red de Windows. Casi
 todo lo que hacemos desde Kali contra el AD \key{pasa por ella}: es la base de NetExec,
-bloodhound-python, pre2k y muchas otras.
+bloodhound-ce-python, pre2k y muchas otras.
 \begin{block}{Qué implementa}
 \scriptsize
 SMB 1--3 · NTLM · Kerberos · LDAP · MSRPC (SAMR, LSARPC, DRSUAPI, SRVSVC\ldots) · DCOM / WMI · TDS (MSSQL).
@@ -3889,10 +3798,6 @@ cada herramienta, porque cada uno deja un rastro distinto y puede estar restring
 {\cmd{impacket-getTGT}, \cmd{GetADUsers -k}, \cmd{rpcdump}, \cmd{findDelegation}, \cmd{ldapdomaindump}.}
 {Delegación sin restricciones en WS01, que se quita al acabar.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins). MS-RPRN y MS-EFSR aparecen en
-% rpcdump como «Print System Remote Protocol» y «Encrypting File System Remote Protocol». Los nombres
-% de los ficheros que genera ldapdomaindump (domain_users_by_group.html, etc.) y los eventos
-% 4768/4769/4776 están puestos de memoria: comprobarlos en el laboratorio.
 \begin{frame}[fragile]{Ejercicio --- Impacket (1/2)}
 \demo
 \footnotesize
@@ -4088,10 +3993,6 @@ configuración se lee por LDAP.
 {Módulos de \cmd{nxc ldap}, \cmd{bloodyAD}, \cmd{certipy-ad}, \cmd{ldapsearch}.}
 {En el DC: una gMSA, la papelera de reciclaje de AD con un usuario borrado, una cuenta sin preautenticación y la CA de ADCS. Instantánea antes.}
 
-% REVISAR: la papelera de reciclaje NO se puede desactivar una vez activada: por eso, snapshot antes.
-% REVISAR: el permiso para que un usuario normal lea Deleted Objects (dsacls /takeownership y /G
-% usuario:LCRP) es el procedimiento de Microsoft para delegar la lectura de objetos borrados; compruébalo.
-% REVISAR NOMBRES (idioma): «Usuarios del dominio» (Domain Users).
 \begin{frame}[fragile]{Ejercicio --- chequeo LDAP (1/5): preparar el DC}
 \demo
 \footnotesize
@@ -4134,8 +4035,6 @@ Por defecto solo los administradores ven los objetos borrados: \cmd{dsacls} da a
 \end{columns}
 \end{frame}
 
-% REVISAR: Install-AdcsCertificationAuthority y la inscripción automática del certificado del DC
-% (que habilita LDAPS en 636) están puestos de memoria.
 \begin{frame}[fragile]{Ejercicio --- chequeo LDAP (2/5): instalar ADCS}
 \demo
 \footnotesize
@@ -4181,9 +4080,6 @@ Las plantillas por defecto no son vulnerables. En el Tema 4.5 crearemos una mal 
 \end{columns}
 \end{frame}
 
-% REVISAR: nxc --gmsa necesita una conexión cifrada (LDAPS) para leer msDS-ManagedPassword; según la
-% versión, hace falta añadir --port 636 o usar ldaps. El formato de --query (filtro y lista de
-% atributos separados por espacios, "" = todos) es el que usa 0xdf: comprueba con nxc ldap -h.
 \begin{frame}[fragile]{Ejercicio --- chequeo LDAP (3/5): comprobaciones}
 \demo
 \footnotesize
@@ -4213,7 +4109,8 @@ nxc ldap 10.0.2.5 "${C[@]}" -M tombstone -o ACTION=query
         listan: \cmd{--kerberoasting} y \cmd{--asreproast} ya \key{piden tickets} y son ataque
         (Tema 4.3).
   \item \cmd{--gmsa}: \cmd{gmsa\_web} y, como \cmd{<tu\_nombre>1} está autorizado, su \key{hash NT}. Prueba
-        también con \cmd{empleado1}: la ve, pero sin hash.
+        también con \cmd{empleado1}: la ve, pero sin hash. Si no sale el hash, repite por LDAPS
+        (\cmd{--port 636}): el DC solo entrega la contraseña por una conexión cifrada.
   \item \cmd{dnsDump}: todos los registros de \cmd{corp.local}, incluido el de la CA.
   \item \cmd{tombstone}: \cmd{antiguo.backup}, con su \cmd{lastKnownParent} y la descripción con la
         contraseña.
@@ -4316,7 +4213,7 @@ contraseña de\ldots) es una arista. Así encuentra rutas de ataque que a mano s
 \begin{block}{Recolección}
 \scriptsize
 \begin{itemize}
-  \item \cmd{bloodhound-python -d corp.local -u u -p p -ns <DC> -c All} (desde Kali)
+  \item \cmd{bloodhound-ce-python -d corp.local -u u -p p -ns <DC> -c All} (desde Kali)
   \item \cmd{nxc ldap <DC> -u u -p p --bloodhound -c All} (desde Kali)
   \item \cmd{rusthound-ce -d corp.local -u u -p p --zip} (desde Kali, en Rust)
   \item \cmd{SharpHound.exe -c All} (desde un Windows del dominio)
@@ -4342,8 +4239,6 @@ peligrosas: GenericAll, GenericWrite, WriteDacl, Owns, AllExtendedRights.
 % Por el nombre, «bloody» parece un guiño a BloodHound, pero no he encontrado que el autor lo diga
 % expresamente: si se cuenta en clase, presentarlo como suposición. Los comandos add groupMember y
 % add dcsync son de ejemplo para explicar la relación: no forman parte del ejercicio.
-% REVISAR NOMBRES (idioma): «Outbound Object Control» es el nombre de la sección en la interfaz de
-% BloodHound (en inglés).
 \begin{frame}[fragile]{bloodyAD y BloodHound: el mapa y la herramienta}
 \footnotesize
 Aparte del nombre, no tienen nada que ver: son proyectos distintos que se complementan.
@@ -4388,13 +4283,9 @@ usuario en BloodHound.
 
 \portada{ej-bloodhound}{Ejercicio --- datos para BloodHound}
 {Recoger con un usuario normal todos los datos que BloodHound necesita; el análisis del grafo, en el Tema 4.5.}
-{\cmd{nxc ldap --bloodhound}, \cmd{bloodhound-python}, \cmd{rusthound-ce}.}
+{\cmd{nxc ldap --bloodhound}, \cmd{bloodhound-ce-python}, \cmd{rusthound-ce}.}
 {Ninguno.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins). Compatibilidad: el paquete
-% bloodhound.py de Kali genera datos para el BloodHound clásico. Para BloodHound CE hace falta
-% bloodhound-ce-python (o una versión reciente de nxc). Comprueba qué versión usaréis en el Tema 4.5.
-% La ruta del .zip que genera nxc (normalmente bajo ~/.nxc/logs/) depende de la versión.
 \begin{frame}[fragile]{Ejercicio --- datos para BloodHound}
 \demo
 \footnotesize
@@ -4408,10 +4299,12 @@ nxc ldap 10.0.2.5 -u <tu_nombre>1 -p '<pass>' \
   --bloodhound -c All --dns-server 10.0.2.5
 \end{kali}
 \cmd{-c All}: todos los métodos (grupos, administradores locales, sesiones, ACL, confianzas,
-propiedades). Al terminar, nxc indica la ruta del \cmd{.zip}.
-\paso{B}{Alternativa: bloodhound-python}
+propiedades). Al terminar, nxc indica la ruta del \cmd{.zip} (en \cmd{\textasciitilde/.nxc/logs/}). Los dos
+recolectores generan datos para \key{BloodHound CE}, el que se usa en el Tema 4.5 (el paquete antiguo
+\cmd{bloodhound.py} es para el BloodHound clásico).
+\paso{B}{Alternativa: bloodhound-ce-python}
 \begin{kali}
-bloodhound-python -d corp.local -u <tu_nombre>1 -p '<pass>' \
+bloodhound-ce-python -d corp.local -u <tu_nombre>1 -p '<pass>' \
   -ns 10.0.2.5 -c All --zip
 \end{kali}
 \end{column}
@@ -4481,7 +4374,6 @@ Si está instalado (habitual en equipos de administradores):
 {\cmd{net}, \cmd{nltest}, \cmd{whoami}, \cmd{gpresult}, \cmd{setspn}, \cmd{[adsisearcher]}, \cmd{runas /netonly}.}
 {Ninguno.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins).
 \begin{frame}[fragile]{Ejercicio --- Living off the Land (1/2)}
 \demo
 \footnotesize
@@ -4701,7 +4593,6 @@ esas máquinas (\cmd{adscanpro.com/docs/labs/htb}).
 {ADScan (Docker), en Kali con red NAT para instalarlo.}
 {Ninguno en el DC. En Kali, Docker y unos 15 GB libres.}
 
-% REVISAR NOMBRES (idioma): «Admins. del dominio» (Domain Admins).
 \begin{frame}[fragile]{Ejercicio opcional --- ADScan}
 \footnotesize
 \key{No hacemos demo en clase}: queda como ejercicio opcional, para quien tenga una Kali con disco y
@@ -4841,9 +4732,6 @@ pasa a otra. La defensa tiene que combinar reducir lo que se filtra con detectar
 \fuente{Hacking Articles --- Active Directory User Enumeration: A Comprehensive Guide}{https://www.hackingarticles.in/}
 \end{frame}
 
-% REVISAR NOMBRES (idioma): «Acceso compatible con versiones anteriores de Windows 2000»
-% (Pre-Windows 2000 Compatible Access). El evento 1644 exige activar el registro de diagnóstico
-% «15 Field Engineering» de NTDS: comprobarlo.
 \begin{frame}{Mitigación y detección de la enumeración}
 \footnotesize
 \begin{columns}[T,onlytextwidth]
@@ -5215,7 +5103,7 @@ bloodyAD & \href{https://github.com/CravateRouge/bloodyAD}{github.com/CravateRou
 ldeep & \href{https://github.com/franc-pentest/ldeep}{github.com/franc-pentest/ldeep} \\
 ldapdomaindump & \href{https://github.com/dirkjanm/ldapdomaindump}{github.com/dirkjanm/ldapdomaindump} \\
 BloodHound CE & \href{https://github.com/SpecterOps/BloodHound}{github.com/SpecterOps/BloodHound} \\
-bloodhound.py & \href{https://github.com/dirkjanm/BloodHound.py}{github.com/dirkjanm/BloodHound.py} \\
+bloodhound-ce-python & \href{https://github.com/dirkjanm/BloodHound.py/tree/bloodhound-ce}{github.com/dirkjanm/BloodHound.py} \\
 AD Explorer & \href{https://learn.microsoft.com/sysinternals/downloads/adexplorer}{learn.microsoft.com (Sysinternals)} \\
 shortscan & \href{https://github.com/bitquark/shortscan}{github.com/bitquark/shortscan} \\
 Certipy & \href{https://github.com/ly4k/Certipy}{github.com/ly4k/Certipy} \\
