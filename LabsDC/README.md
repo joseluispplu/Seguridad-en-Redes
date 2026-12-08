@@ -49,6 +49,19 @@ siguiente. No dejes el DC vulnerable a todo a la vez. Haz una instantánea antes
 | [kerberoasting](kerberoasting/) | Kerberoasting (normal y dirigido) |
 | [zerologon](zerologon/) | Solo comprobar: el DC del laboratorio no es vulnerable |
 
+### Tema 4.4: escalada de privilegios en Windows (la parte que usa el dominio)
+
+Las técnicas locales (servicios, privilegios, Potato, MSI...) tienen sus laboratorios de VM suelta en
+`../labs/`.
+
+| Carpeta | Ejercicio de las diapositivas |
+|---|---|
+| [krbrelayup](krbrelayup/) | KrbRelayUp en WS01 (RBCD y Shadow Credentials, y qué corta cada defensa) |
+| [s4u2self-iis](s4u2self-iis/) | S4U2self desde el IIS de WS02 |
+| [gpp-cpassword](gpp-cpassword/) | GPP cpassword en SYSVOL |
+| [wsus-http](wsus-http/) | WSUS por HTTP contra WS01 |
+| [remotepotato0](remotepotato0/) | RemotePotato0 en WS01 |
+
 ## Sin adaptar
 
 Antes de usarlas en el laboratorio de la asignatura:
